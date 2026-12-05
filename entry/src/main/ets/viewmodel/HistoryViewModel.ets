@@ -7,14 +7,15 @@
  * - 把扁平的任务列表按日期分组，生成页面可直接渲染的结构
  * - 不写 SQL、不碰 UI 组件
  *
- * 为什么分组放在 VM 而不是页面：
- * 页面只负责「把分组数组画出来」，分组规则（按日期倒序、当天按完成时间倒序、
- * 日期标签怎么显示）属于数据处理，放在 VM 里才能独立验证和复用。
+ * 第 6 步的变化：
+ * - 日期加减与 HH:mm 格式化改用 model/DateUtil，删掉本文件里重复的两个私有方法
+ * - 主题色改用 model/Goal.themeColorFor（原来和驾驶舱各写一份）
+ * - 记录里带上档位，方便回看"那天是按保底还是冲刺完成的"
  */
 
 import { common } from '@kit.AbilityKit';
-import { Goal, GoalType, DailyTask } from '../model/Goal';
-import { todayString } from '../model/SeedData';
+import { Goal, DailyTask, taskLevelName, themeColorFor } from '../model/Goal';
+import { todayString, shiftDate, timeLabel } from '../model/DateUtil';
 import { LongArcRepository } from '../data/LongArcRepository';
 
 /** 一条历史完成记录（页面展示用，已把 goalId 换成可读的战线名） */
@@ -22,6 +23,7 @@ export interface HistoryItem {
   taskId: string;
   goalName: string;
   action: string;
+  levelLabel: string;
   actualValue: number;
   targetValue: number;
   unit: string;
@@ -45,14 +47,14 @@ export class HistoryViewModel {
   private goals: Goal[] = [];
   private loaded: boolean = false;
 
-  /** 异步加载：打开库 → 读战线（取名字）→ 读完成记录 → 分组 */
+  /** 异步加载：打开库 → 读战线（取名字/颜色）→ 读完成记录 → 分组 */
   async load(context: common.UIAbilityContext): Promise<void> {
     if (this.loaded) {
       return;
     }
     await this.repository.init(context);
     this.goals = await this.repository.loadGoals();
-    const tasks = await this.repository.loadCompletedTasks();
+    const tasks: DailyTask[] = await this.repository.loadCompletedTasks();
     this.totalCount = tasks.length;
     this.groups = this.buildGroups(tasks);
     this.loaded = true;
@@ -79,29 +81,26 @@ export class HistoryViewModel {
         });
       }
       const group: HistoryDayGroup = groups[groups.length - 1];
+      const goal: Goal | undefined = this.findGoal(task.goalId);
       group.items.push({
         taskId: task.taskId,
-        goalName: this.goalName(task.goalId),
+        goalName: goal === undefined ? '已归档战线' : goal.name,
         action: task.action,
+        levelLabel: taskLevelName(task.level),
         actualValue: task.actualValue,
         targetValue: task.targetValue,
         unit: task.unit,
-        timeLabel: this.timeLabel(task.completedAt),
-        themeColor: this.themeColor(task.goalId)
+        timeLabel: timeLabel(task.completedAt),
+        themeColor: goal === undefined ? '#64748B' : themeColorFor(goal.type)
       });
       group.count++;
     }
     return groups;
   }
 
-  /** 用 goalId 找战线名；找不到时给兜底文案，避免显示空白 */
-  private goalName(goalId: string): string {
-    for (const goal of this.goals) {
-      if (goal.goalId === goalId) {
-        return goal.name;
-      }
-    }
-    return '已归档战线';
+  /** 用 goalId 找战线；找不到（已归档/已删除）时调用方给兜底文案 */
+  private findGoal(goalId: string): Goal | undefined {
+    return this.goals.find((g: Goal) => g.goalId === goalId);
   }
 
   /** 日期标签：今天 / 昨天 / M月d日 */
@@ -110,59 +109,10 @@ export class HistoryViewModel {
     if (date === today) {
       return '今天';
     }
-    if (date === this.shiftDate(today, -1)) {
+    if (date === shiftDate(today, -1)) {
       return '昨天';
     }
     const parts: string[] = date.split('-');
-    const month: number = Number(parts[1]);
-    const day: number = Number(parts[2]);
-    return `${month}月${day}日`;
-  }
-
-  /** 在 yyyy-MM-dd 上加减天数，返回新的 yyyy-MM-dd */
-  private shiftDate(date: string, delta: number): string {
-    const parts: string[] = date.split('-');
-    const d: Date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-    d.setDate(d.getDate() + delta);
-    const m: number = d.getMonth() + 1;
-    const day: number = d.getDate();
-    const mm: string = m < 10 ? `0${m}` : `${m}`;
-    const dd: string = day < 10 ? `0${day}` : `${day}`;
-    return `${d.getFullYear()}-${mm}-${dd}`;
-  }
-
-  /** 时间戳 → HH:mm */
-  private timeLabel(completedAt: number): string {
-    const d: Date = new Date(completedAt);
-    const h: number = d.getHours();
-    const m: number = d.getMinutes();
-    const hh: string = h < 10 ? `0${h}` : `${h}`;
-    const mm: string = m < 10 ? `0${m}` : `${m}`;
-    return `${hh}:${mm}`;
-  }
-
-  /** 按战线类型取主题色，与驾驶舱卡片保持一致 */
-  private themeColor(goalId: string): string {
-    for (const goal of this.goals) {
-      if (goal.goalId === goalId) {
-        return this.colorOfType(goal.type);
-      }
-    }
-    return '#64748B';
-  }
-
-  private colorOfType(type: GoalType): string {
-    switch (type) {
-      case GoalType.DEADLINE:
-        return '#D94841';
-      case GoalType.DAILY_RIGID:
-        return '#2E7D5B';
-      case GoalType.PROJECT:
-        return '#2B6CB0';
-      case GoalType.MEMORY:
-        return '#8B5E3C';
-      default:
-        return '#64748B';
-    }
+    return `${Number(parts[1])}月${Number(parts[2])}日`;
   }
 }

@@ -167,7 +167,7 @@ struct History {
                         .fontSize(11)
                         .fontColor('#9CA3AF')
                     }
-                    Text(`${item.action} · ${item.actualValue}/${item.targetValue} ${item.unit}`)
+                    Text(`${item.action} · ${item.actualValue}/${item.targetValue} ${item.unit} · ${item.levelLabel}`)
                       .fontSize(12)
                       .fontColor('#6B7280')
                   }

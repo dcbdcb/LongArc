@@ -4,30 +4,28 @@
  * 对应 PRD FR-1.1「初始四线建档」：
  * 用户明年有四项长期事项——学习 AI、学习中医、准备法考、解决上交叉综合症。
  *
- * 本步骤先用代码内置的种子数据把界面跑通（可安装到手机验证），
- * 下一步再替换为「AI 引导访谈建档 + RDB 持久化」。
- * 这是增量开发常用的做法：先打通 UI 闭环，再替换数据源。
+ * 第 6 步的变化（重要）：
+ * - **删掉了 createSeedTasks()**。以前每日任务由这段常量决定，导致新增战线永远
+ *   不参与排程（评审断点 A）。现在任务由 domain/schedule/ScheduleEngine 按战线
+ *   档案推导，这里只负责"第一次安装时四条线长什么样"。
+ * - 四线补齐排程需要的字段：baseAction（动作模板）、deadline、priority、
+ *   weeklyFrequency。没有它们，策略算不出"今天该做多少"。
  */
 
-import { Goal, GoalType, GoalStatus, DailyTask, TaskLevel } from './Goal';
+import { Goal, GoalType, GoalStatus } from './Goal';
+import { dateToTimestamp } from './DateUtil';
 
 /**
- * 取当天日期字符串 yyyy-MM-dd
- * 不使用任何 Kit，纯 Date API。
+ * 法考客观题日期（PRD 第 14 节开放问题 1：默认按 9 月倒排，做成可配置参数）。
+ * 第 6 步先写成常量，第 9 步设置页上线后改为用户可改。
  */
-export function todayString(): string {
-  const d: Date = new Date();
-  const y: number = d.getFullYear();
-  const m: number = d.getMonth() + 1;
-  const day: number = d.getDate();
-  const mm: string = m < 10 ? `0${m}` : `${m}`;
-  const dd: string = day < 10 ? `0${day}` : `${day}`;
-  return `${y}-${mm}-${dd}`;
-}
+export const LAW_EXAM_DATE: string = '2027-09-12';
 
 /**
  * 四条初始战线
- * deadline 日期按 PRD 14 节开放问题：法考默认按 9 月客观题倒排，做成可配置参数。
+ *
+ * priority 1 最高：法考有硬截止排第一，康复每日刚性排第二，
+ * 学习 AI 与中医属于长期复利，排后面（容量不够时先降它们）。
  */
 export function createSeedGoals(): Goal[] {
   const now: number = Date.now();
@@ -39,6 +37,10 @@ export function createSeedGoals(): Goal[] {
       status: GoalStatus.ACTIVE,
       weeklyBudgetHours: 12,
       dailyMinMinutes: 30,
+      baseAction: '刑法真题',
+      deadline: dateToTimestamp(LAW_EXAM_DATE),
+      priority: 1,
+      weeklyFrequency: 7,
       streak: 0,
       lastCompletedDate: '',
       updatedAt: now
@@ -50,6 +52,10 @@ export function createSeedGoals(): Goal[] {
       status: GoalStatus.ACTIVE,
       weeklyBudgetHours: 4,
       dailyMinMinutes: 10,
+      baseAction: '胸椎伸展 + 肩胛后缩各 2 组',
+      deadline: 0,
+      priority: 2,
+      weeklyFrequency: 7,
       streak: 0,
       lastCompletedDate: '',
       updatedAt: now
@@ -61,6 +67,10 @@ export function createSeedGoals(): Goal[] {
       status: GoalStatus.ACTIVE,
       weeklyBudgetHours: 8,
       dailyMinMinutes: 30,
+      baseAction: '推进一个可运行的小增量',
+      deadline: 0,
+      priority: 3,
+      weeklyFrequency: 5,
       streak: 0,
       lastCompletedDate: '',
       updatedAt: now
@@ -72,69 +82,14 @@ export function createSeedGoals(): Goal[] {
       status: GoalStatus.ACTIVE,
       weeklyBudgetHours: 5,
       dailyMinMinutes: 20,
+      baseAction: '诵读经典',
+      deadline: 0,
+      priority: 4,
+      weeklyFrequency: 5,
       streak: 0,
       lastCompletedDate: '',
       updatedAt: now
     }
   ];
   return goals;
-}
-
-/**
- * 四条战线今日的保底档任务（FR-2.2 每日三档任务）
- * 第一版只给出保底档，让驾驶舱能一键完成；标准/冲刺档在第二步排程引擎里补齐。
- */
-export function createSeedTasks(date: string): DailyTask[] {
-  const now: number = Date.now();
-  const tasks: DailyTask[] = [
-    {
-      taskId: `task-law-${date}`,
-      goalId: 'goal-law',
-      date: date,
-      level: TaskLevel.MINIMUM,
-      action: '刑法真题 10 题',
-      targetValue: 10,
-      actualValue: 0,
-      unit: '题',
-      completedAt: 0,
-      updatedAt: now
-    },
-    {
-      taskId: `task-rehab-${date}`,
-      goalId: 'goal-rehab',
-      date: date,
-      level: TaskLevel.MINIMUM,
-      action: '胸椎伸展 + 肩胛后缩各 2 组',
-      targetValue: 10,
-      actualValue: 0,
-      unit: '分钟',
-      completedAt: 0,
-      updatedAt: now
-    },
-    {
-      taskId: `task-ai-${date}`,
-      goalId: 'goal-ai',
-      date: date,
-      level: TaskLevel.MINIMUM,
-      action: '推进一个可运行的小增量',
-      targetValue: 1,
-      actualValue: 0,
-      unit: '个',
-      completedAt: 0,
-      updatedAt: now
-    },
-    {
-      taskId: `task-tcm-${date}`,
-      goalId: 'goal-tcm',
-      date: date,
-      level: TaskLevel.MINIMUM,
-      action: '诵读经典 10 分钟',
-      targetValue: 10,
-      actualValue: 0,
-      unit: '分钟',
-      completedAt: 0,
-      updatedAt: now
-    }
-  ];
-  return tasks;
 }

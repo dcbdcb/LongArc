@@ -17,6 +17,7 @@
 
 import { common } from '@kit.AbilityKit';
 import { router } from '@kit.ArkUI';
+import { TaskLevel } from '../model/Goal';
 import { DashboardViewModel, DashboardCard } from '../viewmodel/DashboardViewModel';
 import { GoalCard } from '../components/GoalCard';
 
@@ -27,6 +28,7 @@ struct Index {
   @State cards: DashboardCard[] = [];
   @State progressPercent: number = 0;
   @State completedCount: number = 0;
+  @State note: string = '';
   @State isLoading: boolean = true;
   @State errorMessage: string = '';
 
@@ -57,6 +59,7 @@ struct Index {
     this.cards = this.vm.buildCards();
     this.completedCount = this.vm.completedCount();
     this.progressPercent = Math.round(this.vm.progress() * 100);
+    this.note = this.vm.note;
   }
 
   /**
@@ -78,9 +81,11 @@ struct Index {
    */
   private cardKey(card: DashboardCard): string {
     return card.task.taskId
+      + '_' + card.task.level
+      + '_' + card.task.targetValue
       + '_' + card.task.actualValue
       + '_' + card.task.completedAt
-      + '_' + card.goal.streak;
+      + '_' + card.streakDays;
   }
 
   /** 一键完成：VM 写库成功后刷新界面 */
@@ -102,6 +107,17 @@ struct Index {
       this.refresh();
     } catch (err) {
       this.errorMessage = '保存失败，请重试';
+    }
+  }
+
+  /** 切换档位：切完重算卡片，UI 立刻显示新的目标量与进度环 */
+  private async changeLevel(taskId: string, level: TaskLevel): Promise<void> {
+    try {
+      await this.vm.setLevel(taskId, level);
+      this.errorMessage = '';
+      this.refresh();
+    } catch (err) {
+      this.errorMessage = '切换档位失败，请重试';
     }
   }
 
@@ -212,6 +228,22 @@ struct Index {
       .width('100%')
       .padding({ left: 20, right: 20, bottom: 8 })
 
+      // ── 今日提示（超预算 / 连续未完成降档）──────────
+      // 有提示时占一行；没有就整块不渲染，不留下空白。
+      if (this.note.length > 0) {
+        Row() {
+          Text(this.note)
+            .fontSize(12)
+            .fontColor('#8B5E3C')
+            .width('100%')
+        }
+        .width('100%')
+        .padding({ left: 12, right: 12, top: 8, bottom: 8 })
+        .backgroundColor('#FAEEDA')
+        .borderRadius(8)
+        .margin({ left: 20, right: 20, bottom: 8 })
+      }
+
       // ── 晚间闭环入口（P6）─────────────────────────
       // 不放进右上角按钮行：那里已有两个按钮，加第三个会挤到看不清。
       // 独立一行 + 副标题，呼应 PRD"晚间 3 分钟"的场景语义。
@@ -276,19 +308,24 @@ struct Index {
             GoalCard({
               name: card.goal.name,
               typeLabel: card.typeLabel,
-              levelLabel: card.levelLabel,
               action: card.task.action,
-              streak: card.goal.streak,
+              level: card.task.level,
               targetValue: card.task.targetValue,
               actualValue: card.task.actualValue,
               unit: card.task.unit,
+              estimatedMinutes: card.estimatedMinutes,
+              streakDays: card.streakDays,
               themeColor: card.themeColor,
               done: card.task.completedAt > 0,
+              canAdjust: card.canAdjust,
               onComplete: () => {
                 this.completeTask(card.task.taskId);
               },
               onUndo: () => {
                 this.undoTask(card.task.taskId);
+              },
+              onLevelChange: (level: TaskLevel) => {
+                this.changeLevel(card.task.taskId, level);
               }
             })
           }, (card: DashboardCard) => this.cardKey(card))

@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html data-page-node-id="DNvGUHPZzcQcHYDumkUG7K" lang="zh-CN">
+<head data-page-node-id="MhfWFwOC1I05Fga0rq2Bs5">
+<script data-page-node-id="5XKyVYCb7GfBKUNR5jpwgg" src="/page/page_comm/inject.js"></script>
+<meta data-page-node-id="2KECj4N4tsynwVftSimiL3" charset="UTF-8">
+<title data-page-node-id="IPPVdtzFkXUlu5lFlJHhdo" data-pnid-children="rEsqUQS5o3aMSWY0Dgtir4">长程 · 交互原型 v1.0</title>
+<style data-page-node-id="KMGAfIxogWNZ6uOaSdPGUx" data-pnid-children="N1H7DEJiI05i9ZG7Hy5TRV">
+:root {
+  --purple:#7F77DD; --teal:#1D9E75; --amber:#BA7517; --coral:#D85A30;
+  --ink:#2C2C2A; --muted:#5F5E5A; --line:#D3D1C7; --bg:#F1EFE8; --surface:#FFFFFF; --soft:#F7F6F2;
+}
+* { box-sizing:border-box; }
+body { margin:0; padding:24px; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; }
+.wrap { max-width:1120px; margin:0 auto; }
+.header { margin-bottom:18px; }
+.header h1 { font-size:18px; margin:0 0 4px; }
+.header p { font-size:13px; color:var(--muted); margin:0; }
+.layout { display:grid; grid-template-columns:230px 1fr; gap:20px; }
+.sidebar { background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:14px; }
+.sidebar .label { font-size:12px; color:var(--muted); margin-bottom:10px; }
+.nav-btn { display:block; width:100%; text-align:left; border:1px solid transparent; background:transparent; border-radius:9px; padding:10px 12px; font-size:14px; color:var(--ink); cursor:pointer; margin-bottom:6px; }
+.nav-btn:hover { background:var(--soft); }
+.nav-btn.active { border-color:var(--line); background:var(--soft); }
+.stage { display:flex; justify-content:center; align-items:flex-start; }
+.phone { width:360px; height:680px; background:var(--surface); border:1px solid var(--line); border-radius:28px; overflow:hidden; display:flex; flex-direction:column; position:relative; }
+.screen { display:none; flex:1; overflow-y:auto; padding:18px; }
+.screen.active { display:block; }
+.screen-header { display:flex; align-items:baseline; gap:8px; margin-bottom:14px; }
+.screen-title { font-size:16px; font-weight:600; }
+.screen-meta { margin-left:auto; font-size:12px; color:var(--muted); }
+.card { border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:10px; }
+.goal-row { display:flex; align-items:center; gap:8px; }
+.dot { width:9px; height:9px; border-radius:50%; flex:none; }
+.goal-name { font-size:14px; font-weight:600; }
+.goal-meta { margin-left:auto; font-size:12px; color:var(--muted); }
+.action { font-size:13px; color:var(--muted); margin:8px 0; }
+.bar { height:5px; background:var(--soft); border-radius:3px; overflow:hidden; }
+.bar > i { display:block; height:100%; border-radius:3px; }
+.btn { border:1px solid var(--line); background:transparent; border-radius:8px; padding:6px 12px; font-size:13px; cursor:pointer; color:var(--ink); }
+.btn.primary { border-color:var(--teal); color:var(--teal); }
+.btn.small { padding:4px 10px; font-size:12px; }
+.section-label { font-size:12px; color:var(--muted); margin:16px 0 8px; }
+.bottom-nav { display:flex; justify-content:space-around; border-top:1px solid var(--line); padding:10px 0; font-size:12px; color:var(--muted); flex:none; }
+.bottom-nav span { cursor:pointer; }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:4px 10px; font-size:12px; margin:0 6px 6px 0; cursor:pointer; }
+.chip.on { border-color:var(--teal); color:var(--teal); background:#E1F5EE; }
+.seg { display:flex; gap:6px; margin-bottom:12px; }
+.seg button { flex:1; border:1px solid var(--line); background:transparent; border-radius:8px; padding:6px; font-size:13px; cursor:pointer; color:var(--ink); }
+.seg button.on { border-color:var(--purple); color:var(--purple); }
+.big-score { font-size:32px; font-weight:600; }
+.metric { font-size:12px; color:var(--muted); }
+.ai-box { background:var(--soft); border-radius:10px; padding:10px; font-size:13px; line-height:1.6; }
+.opt { border:1px solid var(--line); border-radius:8px; padding:9px 10px; font-size:13px; margin-bottom:8px; cursor:pointer; }
+.opt.on { border-color:var(--purple); background:#EEEDFE; }
+.input { width:100%; border:1px solid var(--line); border-radius:8px; padding:9px 10px; font-size:13px; margin-bottom:10px; font-family:inherit; }
+textarea.input { min-height:64px; resize:vertical; }
+.warn { border-color:#BA7517; background:#FAEEDA; }
+.radio { display:flex; align-items:center; gap:8px; font-size:13px; padding:7px 0; cursor:pointer; }
+.radio i { width:14px; height:14px; border:1px solid var(--line); border-radius:50%; display:inline-block; flex:none; }
+.radio.on i { border-color:var(--teal); background:var(--teal); box-shadow:inset 0 0 0 3px #fff; }
+.toast { position:absolute; left:50%; bottom:72px; transform:translateX(-50%); background:var(--ink); color:#fff; padding:8px 14px; border-radius:8px; font-size:12px; opacity:0; transition:opacity .2s; pointer-events:none; white-space:nowrap; }
+.toast.show { opacity:1; }
+.hidden { display:none !important; }
+.step { font-size:12px; color:var(--muted); margin-bottom:12px; }
+.node { display:flex; gap:8px; align-items:flex-start; padding:7px 0; border-bottom:1px solid var(--line); font-size:13px; }
+.node:last-child { border-bottom:none; }
+.node .badge { font-size:11px; border:1px solid var(--line); border-radius:6px; padding:2px 6px; flex:none; color:var(--muted); }
+/* 手表端 */
+#watch-wrap { position:relative; }
+.watch-tabs { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-bottom:10px; }
+.wtab { border:1px solid var(--line); background:transparent; border-radius:999px; padding:5px 10px; font-size:11px; cursor:pointer; color:var(--muted); }
+.wtab.active { border-color:var(--coral); color:var(--coral); background:#FAEEDA; }
+.watch { width:260px; height:260px; border-radius:50%; border:10px solid #2C2C2A; background:var(--surface); position:relative; margin:18px auto; box-shadow:0 8px 24px rgba(0,0,0,.12); overflow:hidden; }
+.watch::after { content:""; position:absolute; right:-17px; top:78px; width:8px; height:36px; border-radius:4px; background:#2C2C2A; }
+.wscreen { display:none; width:100%; height:100%; border-radius:50%; padding:30px 26px; text-align:center; align-items:center; justify-content:center; flex-direction:column; }
+.wscreen.active { display:flex; }
+.watch-title { font-size:11px; color:var(--muted); }
+.watch-big { font-size:21px; font-weight:600; margin:7px 0; line-height:1.25; }
+.watch-num { font-size:38px; font-weight:600; color:var(--coral); line-height:1; margin:5px 0; }
+.watch-btn { margin-top:9px; border:1px solid var(--teal); color:var(--teal); background:transparent; border-radius:999px; padding:5px 13px; font-size:11px; cursor:pointer; }
+.watch-note { font-size:11px; color:var(--muted); text-align:center; line-height:1.7; margin-top:8px; }
+/* 平板端 */
+#tablet-wrap { position:relative; }
+.tablet-tabs { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-bottom:10px; }
+.ttab { border:1px solid var(--line); background:transparent; border-radius:999px; padding:5px 10px; font-size:11px; cursor:pointer; color:var(--muted); }
+.ttab.active { border-color:var(--teal); color:var(--teal); background:#E1F5EE; }
+.tablet { width:660px; height:470px; border:12px solid #2C2C2A; border-radius:20px; background:var(--surface); position:relative; margin:10px auto; overflow:hidden; }
+.tscreen { display:none; height:100%; padding:16px; }
+.tscreen.active { display:block; }
+.ts-head { display:flex; align-items:baseline; gap:8px; border-bottom:1px solid var(--line); padding-bottom:9px; margin-bottom:12px; }
+.ts-title { font-size:14px; font-weight:600; }
+.ts-meta { margin-left:auto; font-size:11px; color:var(--muted); }
+.ts-cols { display:grid; gap:12px; height:calc(100% - 46px); }
+.ts-cols.c3 { grid-template-columns:150px 1fr 190px; }
+.ts-cols.c2 { grid-template-columns:190px 1fr; }
+.ts-panel { border:1px solid var(--line); border-radius:10px; padding:10px; overflow-y:auto; }
+.ts-panel h4 { margin:0 0 9px; font-size:12px; font-weight:600; }
+.ts-item { font-size:11px; padding:6px 0; border-bottom:1px solid var(--line); color:var(--muted); line-height:1.5; }
+.ts-item:last-child { border-bottom:none; }
+.ts-item b { color:var(--ink); font-weight:500; }
+.ts-chip { display:inline-block; font-size:10px; border:1px solid var(--line); border-radius:6px; padding:2px 6px; margin:0 4px 4px 0; color:var(--muted); }
+.ts-note { font-size:11px; color:var(--muted); text-align:center; line-height:1.7; margin-top:8px; }
+.pen-mark { background:#FAECE7; border-bottom:2px solid #D85A30; padding:0 2px; }
+.pen-note { border-left:2px solid #D85A30; background:#FAECE7; padding:5px 8px; font-size:11px; margin:5px 0; border-radius:0 6px 6px 0; line-height:1.5; }
+@media (max-width:900px){ .layout{grid-template-columns:1fr;} .sidebar{display:flex;flex-wrap:wrap;gap:6px;} .nav-btn{width:auto;} .tablet{width:100%;height:470px;} }
+</style>
+</head>
+<body data-page-node-id="AgjmjCoPkjk3FGVvUtT5X6">
+<div data-page-node-id="yy1J4jk5iOKoqo4NysGKHH" class="wrap">
+<div data-page-node-id="J0hZdhsgue4pznZndMAWdT" class="header"><h1 data-page-node-id="aiPmnVOySLGOr9DD30d32V"><!--pnid:CgbaMFw11BdE2np1ANsaRH-->长程 · 交互原型 v1.0</h1><p data-page-node-id="zdJ8OR9FpQDjWfVafZIvWt"><!--pnid:mKrZEkdbTNuXEvNWbfx9Pc-->点击左侧页面切换；按钮可触发简单状态与提示</p></div>
+<div data-page-node-id="2IoZaWQAdmHb7G9CsBNDdG" class="layout">
+<div data-page-node-id="GNc0lrSLO9Joj8Prgttuv7" class="sidebar">
+<div data-page-node-id="iSkT8nNuGncd9WSlPX76pR" class="label"><!--pnid:s2ehGee4wkVysYk0cEv9Mn-->页面清单</div>
+<button data-page-node-id="dBMjNPmCZWQqAJpYIgaMJP" class="nav-btn active" data-target="home"><!--pnid:C8K7uf0JT74IL1e8MDH5M8-->P1 今日驾驶舱</button>
+<button data-page-node-id="vJCHFsgvKvzL7wv97PIUzE" class="nav-btn" data-target="route"><!--pnid:NE4yVDBjcWWpvDZsCS0Kfa-->P2 路线共创</button>
+<button data-page-node-id="6yZrLSEsxg1mPYXAKH3xAe" class="nav-btn" data-target="upload"><!--pnid:b5Dqcjj1ODHM2YN92f51V6-->P3 内容上传</button>
+<button data-page-node-id="OeO2JUDWxvTtIqd14aJzZK" class="nav-btn" data-target="test"><!--pnid:ndqN2cxcMeGaI4Yh7WOKPf-->P4/P5 测评与反馈</button>
+<button data-page-node-id="Ffop4BxlqJ8TYLCHRQjl12" class="nav-btn" data-target="checkin"><!--pnid:BOhPBY10TsxeiTjLIa8c9x-->P6 晚间闭环</button>
+<button data-page-node-id="pQUvu34uSwXhybyJr4g47B" class="nav-btn" data-target="add"><!--pnid:dIG5aCgX1owqaTaFyABY08-->P7 新增事项</button>
+<button data-page-node-id="EHsWGjmnyCQJhnYbGNEl6l" class="nav-btn" data-target="focus"><!--pnid:xOJc959pwXuMkj28Ugd0SO-->P10 番茄专注</button>
+<button data-page-node-id="Oap4jBGMjREfpCqQZYYyV3" class="nav-btn" data-target="tablet"><!--pnid:EzjwPHrWk0d5rmSlgoQn6q-->T 平板端沉浸视图</button>
+<button data-page-node-id="C47YPitZnffCin4g7hA4uY" class="nav-btn" data-target="watch"><!--pnid:XDm7uVKW2Wx2ifGn0uBXZ0-->W 手表端跟练</button>
+</div>
+<div data-page-node-id="mDVFGoGm5glIR4FC1Kp08i" class="stage">
+<div data-page-node-id="dZXV6F9c74oyrVPQ6MlPpI" id="phone-wrap">
+<div data-page-node-id="jptsW5eTxIN99MhgHxCpEN" class="phone">
+<div data-page-node-id="eeIGAUywXbMV0HNXRWcnmg" class="toast" id="toast"></div>
+
+<div data-page-node-id="hcRMoSZuoRJEOdtpWhE1kM" class="screen active" id="home">
+<div data-page-node-id="nqKArGrJH9qhWQjjfheUeI" class="screen-header"><span data-page-node-id="qG0v2EQzfr5HSX9bjS0axQ" class="screen-title"><!--pnid:a9rGa4B0yZcZjL4do9mE0J-->今日驾驶舱</span><span data-page-node-id="qhrywu9WMRsJa8oDfm8XCh" class="screen-meta"><!--pnid:KvwcLJPNonluJ4YPnwH0fI-->12 月 4 日 周五</span></div>
+<div data-page-node-id="7RUr8azTQl0pgIbtPRDtER" class="card" style="background:var(--soft)"><div data-page-node-id="L9QmDvuJjVY81DafJ1i1P7" style="font-size:13px"><!--pnid:FHXCPVlycbPwJNNCWNb2RH-->今日负荷 中 · <span data-page-node-id="5QP065G4RU6VWawxfeYwct" id="done-count"><!--pnid:yhKqe6c6FrcAwrjvza4zcu-->3</span><!--pnid:ovvc5l5XjOmk3644pL08YQ-->/4 完成</div></div>
+<div data-page-node-id="Aw6DMvmSCvcFz4f2DUIMR1" class="section-label"><!--pnid:DPM6TAy654XhxtzkafnlrJ-->今日四线 · 每线一件事</div>
+<div data-page-node-id="bQwz6MC4iX8lPo53qtlDeX" class="card">
+<div data-page-node-id="FirsXFmvbBVt2E8QQ7ff9U" class="goal-row"><span data-page-node-id="tjc36YZRQhYb3pLDEXu5h7" class="dot" style="background:#7F77DD"></span><span data-page-node-id="pEzGwS8lJlo3J8JV4bbDAH" class="goal-name"><!--pnid:wb5WZk667r8u5kL7rgpLbi-->AI 学习</span><span data-page-node-id="YpzWc4gVTGxxDMflQFNc35" class="goal-meta"><!--pnid:1eFz7FySbahgXpToWdpDsM-->周 3/5</span></div>
+<div data-page-node-id="KQZX42RzLGeaJraVQHdBac" class="action"><!--pnid:tEX5fe87lhRw09EiPaBLEj-->完成 Agent 课程第 4 节 + 写 50 行 Demo</div>
+<div data-page-node-id="xjF4qaHQRM8qSrQB9jqse6" class="bar"><i data-page-node-id="U9yGQ52QN42165cupc3VY4" style="width:60%; background:#7F77DD"></i></div>
+<div data-page-node-id="jnJRLdF6KEyHvPl3yib0m1" style="margin-top:10px"><button data-page-node-id="aToStbreOBme22RC6mjvTf" class="btn small complete"><!--pnid:iPtm364CGPX2hDESSjeKSz-->完成</button></div>
+</div>
+<div data-page-node-id="2q7VmSPVgnWfRVwl8eVPIk" class="card">
+<div data-page-node-id="JBZ8lS5rK34vN8NUH7CJ11" class="goal-row"><span data-page-node-id="tSFkpW9pwAC2wmOiYQUOmP" class="dot" style="background:#1D9E75"></span><span data-page-node-id="rXGaOrUI6ibnNIbECisTWC" class="goal-name"><!--pnid:KMccnTaeAAEGSZjSAnFpfH-->中医学习</span><span data-page-node-id="u6GVUOKd0cWGROePCq3CZL" class="goal-meta"><!--pnid:kdhSClrg39tZ8MWrCV3CpS-->连续 21 天</span></div>
+<div data-page-node-id="q4Rh2tYJyOkoQ0s6WT3fYe" class="action"><!--pnid:CPEbrcnVsPwv2c6DNKzkV4-->诵读桂枝汤条文 + 复习 3 张方剂卡</div>
+<div data-page-node-id="fqTGVMIOowBf8iYzJURhEG" class="bar"><i data-page-node-id="IBPW2sK7x9091v6h761krv" style="width:45%; background:#1D9E75"></i></div>
+<div data-page-node-id="Joxs2l4VaOverDrU8MadqS" style="margin-top:10px"><button data-page-node-id="QdDNnVez8MsbLfYV2XP9zi" class="btn small complete"><!--pnid:vUe86occk2NiioRlXQaM3d-->完成</button></div>
+</div>
+<div data-page-node-id="yPchxi112O14dx10yLCCHu" class="card">
+<div data-page-node-id="erm9DGF5bzlWkTelinikBj" class="goal-row"><span data-page-node-id="z8MyHrAvhhUlLlAUfM1aho" class="dot" style="background:#BA7517"></span><span data-page-node-id="O15ogB6i0QMNyOa0RreKip" class="goal-name"><!--pnid:VVzCU4OVqNx7mxDuWkkmJ4-->法考备考</span><span data-page-node-id="nahZyNoFpU7Q1KAct2WHNy" class="goal-meta"><!--pnid:D81xb6rmP3GqJ9UEHrGm1r-->距客观题 291 天</span></div>
+<div data-page-node-id="Cg12kDTK0pNaVvf1WZqTti" class="action"><!--pnid:0CUhaM1Kf2I3HP37dYoYPz-->刑法真题 2 组 + 订正错因标签</div>
+<div data-page-node-id="xTA7CVif9QnDc2hpCUtQNm" class="bar"><i data-page-node-id="roIF1vb2Cf021Qnx79xsd8" style="width:80%; background:#BA7517"></i></div>
+<div data-page-node-id="gsvnLG2NfjSq9peTanEDlH" style="margin-top:10px"><button data-page-node-id="9NnUzmVNSg2hnoLgbZxdOG" class="btn small complete"><!--pnid:knEPLX7XVk7aWagGUFOjHW-->完成</button></div>
+</div>
+<div data-page-node-id="DZFsln1ssdxv3PDA927JqK" class="card">
+<div data-page-node-id="nuYTqAP4TM18s0Q9u6ABo4" class="goal-row"><span data-page-node-id="Z0lQgttNeM9x0QhmpE5DC5" class="dot" style="background:#D85A30"></span><span data-page-node-id="rbS90cH6dQAS5n4LSaUhGn" class="goal-name"><!--pnid:vik8rDf6E4yG2nvtMQiMQe-->体态康复</span><span data-page-node-id="EMMEac11ZAv8wPS7RHTR4x" class="goal-meta"><!--pnid:VV3r79S1Tt1oFiYCfMLS83-->已完成</span></div>
+<div data-page-node-id="RXtYEczDgPoAa0JsZMO6GD" class="action"><!--pnid:zLPR7mk9ZtsDcombaqXo7Y-->胸小肌拉伸 + 深颈屈肌训练 · 10 分钟</div>
+<div data-page-node-id="vy0JoWWYuxqy5Pquuvgp17" class="bar"><i data-page-node-id="3FtdM3KMBdq4dTKDf0IaMi" style="width:100%; background:#D85A30"></i></div>
+<div data-page-node-id="9Lfyc95GXHszstR2MwnKxx" class="metric" style="margin-top:6px"><!--pnid:gCLDcx7cZTI9QakUH64tMq-->已连接华为运动健康 · 本次已同步</div>
+<div data-page-node-id="4dZZORHQuOYofY9It2Gt9o" style="margin-top:10px; display:flex; gap:8px">
+<button data-page-node-id="u5VmQVuWeQIdD4IIzv0PlT" class="btn small" data-toast="已打开康复记录"><!--pnid:CHGcjnrppcoKyKKvq3ePby-->查看记录</button>
+<button data-page-node-id="g6WoaECW7rKFOiBnD8bEkN" class="btn small" data-toast="本次训练已同步至华为运动健康"><!--pnid:4TfyoaUeeiTgWWRQ5m6qoN-->同步状态</button>
+</div>
+</div>
+<div data-page-node-id="5g3DKNWyvB4UScWWGIFIvf" class="bottom-nav"><span data-page-node-id="znETnwa7xKWF25OdTrk127" data-go="home"><!--pnid:dwMgH6RxbIJ2QEUEc3MUTZ-->今日</span><span data-page-node-id="NEXFtauJrBSe2clHKZfXj3" data-go="route"><!--pnid:8qUhKPLvtMlWtuotM6Saj9-->路线</span><span data-page-node-id="ON8ShZWvl3xCdEoyPWbWM2" data-go="test"><!--pnid:NLM2hMTeTpiyWM3JWbraAt-->测评</span><span data-page-node-id="46a8lWdQK2GsUS5069nOuz" data-toast="我的与设置"><!--pnid:ggOH27qVagb8OkYvm31vhx-->我的</span></div>
+</div>
+
+<div data-page-node-id="lMrVMSovnBp9NgzTqJcleL" class="screen" id="route">
+<div data-page-node-id="1LFJnuF37PHVV4t34Rv7F3" class="screen-header"><span data-page-node-id="FSE7cH5rkITGmX9ce6swyn" class="screen-title"><!--pnid:PQZt5Jra7CeCfGSoA7KtAi-->AI 学习 · 路线共创</span><span data-page-node-id="xtnbTOh9S27ZJ1rL4mszH4" class="screen-meta"><!--pnid:BL0mhCA9MErxzVgP4etr4v-->v3</span></div>
+<div data-page-node-id="nSQFLHrY4WPdGEUNFAj020" class="card">
+<div data-page-node-id="jz995ZAkHwmHFGdepzjPE0" style="font-size:13px; font-weight:600; margin-bottom:6px"><!--pnid:zvaiylyjDwsHSqiDJTRu6x-->AI 路线草稿</div>
+<div data-page-node-id="THQ60IDIsSpS4p0ykuy3zM" style="font-size:13px; color:var(--muted); line-height:1.6"><!--pnid:oTCvQ4zjZeL46WzRLUOcZO-->已按你的目标、周投入和已有基础生成路线。确认后写入每日计划；每次改动都会解释影响。</div>
+</div>
+<div data-page-node-id="xx03IVMItRk44wZ05hKGut" class="section-label"><!--pnid:uF4QJS4Rqf5h32H9to3N2u-->当前焦点（3 个）</div>
+<div data-page-node-id="z2eiWutuYh8xrlb539C1tS" class="card">
+<div data-page-node-id="xONJ8guz2Sdgv8M89eSyr2" class="node"><span data-page-node-id="NloSvJgUNzm5XXFkH8Ykgy" class="badge"><!--pnid:hkwvhwtnvA3HLp8T2Ws2tq-->1</span><div data-page-node-id="rPejGZ77btSyDHJksvglFY"><div data-page-node-id="WGVpHXceaoburFPoRzXHfZ" style="font-weight:600"><!--pnid:vbrD2EzOH1nfv9YnozZPha-->Transformer 注意力机制</div><div data-page-node-id="ueaNjLPZ2izp54cOdgUhPS" class="metric"><!--pnid:7ImnQzSZBfjj6bCVJo0k4m-->前置：神经网络基础 · 预计 6 小时 · 理由：后续 Agent 的底座</div></div></div>
+<div data-page-node-id="jrI5TDIfmcUGybI2OSUV86" class="node"><span data-page-node-id="5auKQTMXofblbvBzbfxgT9" class="badge"><!--pnid:d2qZjNRzVREIIYmAb0mGJu-->2</span><div data-page-node-id="Yg7kVaw2VUm88yjUKduz7A"><div data-page-node-id="0b7DDSwT0faIbjdcH1UM3p" style="font-weight:600"><!--pnid:x0X3KpfwugXdZRm90dV0Te-->Agent 工具调用</div><div data-page-node-id="8oQAx24VLYBnsYjRJraF5c" class="metric"><!--pnid:Y1YNIPk2mAIuYEjX9KGUVE-->前置：注意力机制 · 预计 8 小时 · 理由：直接对应你的项目产出</div></div></div>
+<div data-page-node-id="7ZMrZiBanozProbPkEYZXk" class="node"><span data-page-node-id="LHJ1WeU0vRbAAUpabx0aHd" class="badge"><!--pnid:vKKythbSBinSwlpj0D3HTD-->3</span><div data-page-node-id="osJfgvp1Q1cOZs6ntBflpL"><div data-page-node-id="zHkVOkpMd6u8D1d6WGud8M" style="font-weight:600"><!--pnid:S527RFknep2OIb85geomdy-->项目：RAG 问答 Demo</div><div data-page-node-id="w7ddLj7Ubv5t6cjAmVzzcH" class="metric"><!--pnid:yKvIcK0P18Iv9StTpg08KI-->前置：前两项 · 预计 12 小时 · 输出物：代码仓库</div></div></div>
+</div>
+<div data-page-node-id="24thOiNQi0wcCQv3Ja2oME" style="display:flex; gap:8px; margin-bottom:10px">
+<button data-page-node-id="DvOTh9s37XCyKO0i9753BT" class="btn small" data-toast="已进入顺序调整"><!--pnid:QgPmmWcutUylYXf0cgL8nM-->调整顺序</button>
+<button data-page-node-id="HrJV8rBQIsyi8f1csjqTd5" class="btn small" data-toast="可替换课程与文档"><!--pnid:4fA71Cwm26CJyeMxSZxfMK-->换资源</button>
+<button data-page-node-id="5c5gRtKgzXzaomQaFhvMrI" class="btn small primary" data-toast="路线已确认，明日计划已更新"><!--pnid:h3ULppqIcFwT72KdaNI1li-->确认路线</button>
+</div>
+<div data-page-node-id="JxgJPhgvVwj1BjWIbOeYA2" class="section-label"><!--pnid:WTN0SYoCpaTA6VobMEJuiq-->能力树</div>
+<div data-page-node-id="VrTW1A6P5xBs76y7Ouyc5P" class="card">
+<div data-page-node-id="XMfqN9PihYhBE6mtbMjxx5" class="node"><span data-page-node-id="3k0bJs2zTeZds64jyBPA2x" class="dot" style="background:var(--teal); margin-top:5px"></span><div data-page-node-id="wama1MLyhXqK7wWzM5edUF"><!--pnid:7LmJUdmGUdi8D7TqkpC2Qa-->神经网络基础 <span data-page-node-id="hVmYmt7qeOEWXlqACCRy4K" class="metric"><!--pnid:oFFLEtzBMGpvtxTClGCBZp-->· 已掌握</span></div></div>
+<div data-page-node-id="PfRq41CBOCQ2cb9wD1srmp" class="node"><span data-page-node-id="r1wCaHJcRY9v8eXdlk9qGD" class="dot" style="background:var(--purple); margin-top:5px"></span><div data-page-node-id="9iezpCLBZd503ejdJKoFS1"><!--pnid:90UGsOgOnsK2aRiiVOlKrd-->注意力机制 <span data-page-node-id="wUkIhPE5kxFBN8KkPsFD91" class="metric"><!--pnid:iWCniahIqs6ywjseTjqTeP-->· 当前</span></div></div>
+<div data-page-node-id="eHXT1LGMFk0iiW2FrylVMN" class="node"><span data-page-node-id="ZSWcel9BJkCFGgijUGqloi" class="dot" style="background:var(--line); margin-top:5px"></span><div data-page-node-id="XTApDTTVUOsyqKqYiSP5AF"><!--pnid:IgNY8QQRqbIgr0vNxhcu0s-->多模态模型 <span data-page-node-id="osSPm8UtH89nwoN0GI9jls" class="metric"><!--pnid:mqgpq4D45IlfnbRaSg1LN4-->· 锁定</span></div></div>
+</div>
+<div data-page-node-id="bfosVdgwOQn86psn779VDj" class="metric"><!--pnid:bN0aa2lychJBoacPchTdXV-->只展示当前焦点，海量知识点按需展开。</div>
+</div>
+
+<div data-page-node-id="0EM7LFstDn0Hpa6WuzZ6uE" class="screen" id="upload">
+<div data-page-node-id="VcxZFLiPv0N2QAmeRz6SZP" class="screen-header"><span data-page-node-id="P5r2k5nGmq4dRehNnSDrvY" class="screen-title"><!--pnid:jh1RtsLyKmDQkB4HHxvHP2-->内容上传</span><span data-page-node-id="FfzTMBiCTXnEd62eZSC9F6" class="screen-meta"><!--pnid:0dqgwq1Mi8295VHXkKv2ng-->中医学习</span></div>
+<button data-page-node-id="VVHxFCUzhBWkhItbH8JaOP" class="btn" data-toast="已打开选择器" style="width:100%; margin-bottom:12px"><!--pnid:GuxqKBe0usQRKmiNwWgTm2-->选择文件 · 拍照 · 语音 · 链接</button>
+<div data-page-node-id="j902x83ghx9z7NPpttv3kG" class="card">
+<div data-page-node-id="kpP33W4odEcmJkFuXfa3DN" style="font-size:13px; font-weight:600; margin-bottom:8px"><!--pnid:cedeklTH08iAi288SRbBRW-->解析进度</div>
+<div data-page-node-id="z5fyuEmQl0qRmPPHFFMYwT" class="metric" style="margin-bottom:6px"><!--pnid:N2DkyNuURWZf9nak5IIrv9-->切分章节 → 抽取知识点 → 生成 SRS 卡</div>
+<div data-page-node-id="vhLE9rHgkDkFE7SzrRf5uU" class="bar"><i data-page-node-id="uUvWRJzSbZTYJkbq7fbOVo" style="width:70%; background:var(--teal)"></i></div>
+</div>
+<div data-page-node-id="Aum5jXDyVwatQmJVJ7CmRN" class="section-label"><!--pnid:tITklx19s3QrtTdYCOBQme-->待确认区（3）</div>
+<div data-page-node-id="NJTejcFXqbA6mkznyY3xPg" class="card"><div data-page-node-id="RKYD0hIK5PYFNH7Qbt6W2U" class="chip on"><!--pnid:HvxWJAC8zoUJM8NpTOe0FI-->桂枝汤 · 组成与主治</div><div data-page-node-id="ibaEDEMUPIp8dJy6oIIkJo" class="metric"><!--pnid:gmTWkDxVkVIme0hSKQn9cM-->来源：讲义第 3 页 · 已抽取为 SRS 卡</div></div>
+<div data-page-node-id="GnQbyXsItSV0cjrKYijxfv" class="card"><div data-page-node-id="2ELFE67JqoHTHqOQ3pLFqA" class="chip on"><!--pnid:cvodup8VojfTn9Ma06yn1v-->太阳中风 · 辨证要点</div><div data-page-node-id="U08FzeiGvbvFtfNVZD3VA3" class="metric"><!--pnid:i4wbsUgGW5l8rcAV98ueNa-->来源：讲义第 5 页 · 已生成候选试题</div></div>
+<div data-page-node-id="w3Spe0GndkDiBWEI4PNaQm" class="card"><div data-page-node-id="18zSIIsxmt4CNBA3WENfB3" class="chip"><!--pnid:NVyhwHaTkmWIaNVjJm9xZc-->甘草调和诸药</div><div data-page-node-id="pLgBE9AswYeVzDPfp0zjr0" class="metric"><!--pnid:GQFiMWsJ6p8jOL1as0PJYi-->来源：讲义第 5 页 · 建议跳过</div></div>
+<button data-page-node-id="cwhRDupXtdaeNGDFlAO7Vx" class="btn primary" data-toast="已确认 2 条，挂入能力树" style="width:100%"><!--pnid:WNv1SLsemb5M73CRIB45hh-->确认入库（2）</button>
+</div>
+
+<div data-page-node-id="GUQJft1bnfmg4FPmXJzyf5" class="screen" id="test">
+<div data-page-node-id="7RfJiTqRCCscDIPhDEDD0a" class="screen-header"><span data-page-node-id="hzleLc6k3x3SJSkaFziobr" class="screen-title"><!--pnid:mm86csqBEHvUbgML6ca3pP-->每周测评 · 中医</span><span data-page-node-id="nC9W76rVNuOH19tPrK5c0e" class="screen-meta"><!--pnid:WYFE8PPUiWwbJUanVmWCn0-->12 月 4 日</span></div>
+<div data-page-node-id="karcULtw1fRzXhODEFpyer" class="seg"><button data-page-node-id="3tjx2hI7GZNWXqZyH15Z3D" class="on" data-pane="quiz"><!--pnid:LpfKvDu84bEimu91O1ljRc-->答题</button><button data-page-node-id="Mh1SENAQCEUQ7oMYLShlmA" data-pane="report"><!--pnid:0mmn80W1a4DQIf5ZjoDuDH-->报告</button></div>
+<div data-page-node-id="FCjqHY6mCA1iq7Y9ugy2yP" id="quiz">
+<div data-page-node-id="sc4Mjt9MP2FIaqicklGUQR" class="card">
+<div data-page-node-id="cVP4q1QutbnN3ZlL5DcS7K" style="font-size:14px; font-weight:600; margin-bottom:10px"><!--pnid:rM8jZDYwB4IYhH117oDyFu-->桂枝汤的君药是？</div>
+<div data-page-node-id="bioR91f7s2LqV8x2pTwTom" class="opt"><!--pnid:NMcJWlMoBobhmnh6187Ltz-->A · 桂枝</div><div data-page-node-id="wsBiCIn8BqCJ30apnzzDyN" class="opt"><!--pnid:N5KgwWMCdTskIaRlfIQjS8-->B · 芍药</div><div data-page-node-id="jrJdr1duubfGUOhxoWB4ZU" class="opt"><!--pnid:xHEk3xJBzK9Babj832DmNq-->C · 甘草</div><div data-page-node-id="eNI5DvHVny5oMVNxxvh2jC" class="opt"><!--pnid:azwE2fJKPzDWqfUXJCZPqT-->D · 生姜</div>
+</div>
+<button data-page-node-id="IlLli7Fkj4miLcta8Uz3bU" class="btn primary" id="submit-test" style="width:100%"><!--pnid:aWn2lDfLZQDhW6eHrqdDyk-->交卷</button>
+</div>
+<div data-page-node-id="qWPYxoOrvIzuygBv8cgmlw" class="hidden" id="report">
+<div data-page-node-id="nl8rwJABXFrJ0bnkCpzpbr" class="card">
+<div data-page-node-id="jUTJE5SjAuhT5YR99L8G6H" style="display:flex; align-items:baseline; gap:8px"><span data-page-node-id="ePQg0TGyeP4eho92rl5STZ" class="big-score"><!--pnid:Ksl4at6hkWWSU5wQ8fQpIQ-->86</span><span data-page-node-id="aXOXuvV5egVITl326pQFdQ" class="metric"><!--pnid:zQ6xK8vR5BTloah8qKlB3s-->分</span><span data-page-node-id="1hl71Nn7Su2QLEGKYTMuUh" style="margin-left:auto; font-size:12px; color:var(--teal)"><!--pnid:cLEfJDO4EAxIdo0LHw882P-->较上次 +7</span></div>
+<div data-page-node-id="Bq8qgVutpMQKYZGu5mwREq" class="metric" style="margin:10px 0 4px"><!--pnid:vGBO3tYV0xUYsYTmYAv98B-->掌握度 72% · 本次 +12%</div>
+<div data-page-node-id="uqyLheKPXIT4owntO3OSjR" class="bar"><i data-page-node-id="La3XESr93OOAd9fBhtSr1A" style="width:72%; background:var(--teal)"></i></div>
+</div>
+<div data-page-node-id="LDKCVahzDHK2N1vswoiRD1" class="section-label"><!--pnid:J3OYde9RRmvFdDPN1UFIz2-->薄弱知识点 Top 2</div>
+<div data-page-node-id="B9qgfdQKZIL9D0Hua1ZJMG" style="margin-bottom:12px"><span data-page-node-id="sh3tbFtKTXmdHGdAv2dnBr" class="chip" style="border-color:var(--amber); color:#854F0B"><!--pnid:267LEtC3ALqUfaGRSl985t-->方剂组成 · 桂枝汤</span><span data-page-node-id="81CL143Iz0CKYfNnPcRXgQ" class="chip" style="border-color:var(--amber); color:#854F0B"><!--pnid:KfNJ2ZDw7K9B8ZDM2f288k-->辨证 · 太阳中风</span></div>
+<div data-page-node-id="U0OUN5v3LwK0DkMU7BdAx8" class="ai-box" style="margin-bottom:12px"><!--pnid:RLskEZNUwd2TSi9DYOAxYR-->AI 反馈：方剂组成掌握较好，但"太阳中风"辨证要点错了两次。明天加一张鉴别卡，中医线保持保底版即可，不必加量。</div>
+<div data-page-node-id="vRCvHWFGdtSLl3WpENKvom" style="display:flex; gap:8px">
+<button data-page-node-id="bjjJOOnauqANMTaq34l7h2" class="btn small primary" data-toast="补偿任务已写入明日计划" style="flex:1"><!--pnid:I1bDLkPwN3b43xCAVt531C-->采纳补偿任务</button>
+<button data-page-node-id="2lzbE4lunkFhizQLAuxZAe" class="btn small" data-toast="已展开逐题解析" style="flex:1"><!--pnid:IJ4ENLvQ8rHJ7DmFGTzgnO-->查看解析</button>
+</div>
+</div>
+</div>
+
+<div data-page-node-id="hgSaQ0c4hbCI2bXe9PgdhM" class="screen" id="checkin">
+<div data-page-node-id="hO4VJIINek5jcNHtZA4DZg" class="screen-header"><span data-page-node-id="ZRXXDf6hts7o1n0KgJ5sdR" class="screen-title"><!--pnid:faRb5yNDzm0Psuu9dWFvTH-->今日闭环</span><span data-page-node-id="NHLz6ATX59u1Et5BxbBVQD" class="screen-meta"><!--pnid:r5wsbkDuCkLhkkagnF5tal-->约 3 分钟</span></div>
+<div data-page-node-id="BXbzHkV1GZwKvxZtZYfX6Z" class="section-label"><!--pnid:faidOQPFuOsI69fU5BFV7W-->1 · 今天完成了什么</div>
+<div data-page-node-id="LgM4jG9Wwe84HLozr4w8yk"><span data-page-node-id="BDJRa6IvZys2Tr07oiGcMy" class="chip on"><!--pnid:BnRXdD5GKZKo15bzOn4TEc-->AI 学习</span><span data-page-node-id="yU258zXU20qY9VawpUnMSz" class="chip on"><!--pnid:NjkHd8dBt7bYfkapREIM63-->中医学习</span><span data-page-node-id="NNyaiwKHCf8PAVgDZ5gCSZ" class="chip on"><!--pnid:DRA5xPvq2fJZea0Vd5izxN-->法考备考</span><span data-page-node-id="vsbFGwrgbItcO309rlfkG6" class="chip"><!--pnid:OED9ue3O9YCkr3lLytIMu3-->体态康复</span></div>
+<div data-page-node-id="hXx4CLNpRTyVcl71wUKcsX" class="section-label"><!--pnid:3NPBvDCG8EhWWLmdh7a5OH-->2 · 卡在哪</div>
+<div data-page-node-id="oOdDU2WGJkWD16fkTjvNNb"><span data-page-node-id="g68OIOFOUn0K0PJsvdkKk9" class="chip"><!--pnid:aMiouvzpj6PgFI9hp0Pqde-->概念不懂</span><span data-page-node-id="ETt80AQ1oTaxzbrDNRuSID" class="chip on"><!--pnid:fMUPCAa76i1B4ZwYIkWBXe-->方法不对</span><span data-page-node-id="6chREP38WLuW4uamOqeRlI" class="chip"><!--pnid:X9289JSXVLRuwxzKQqaGK9-->动力不足</span><span data-page-node-id="VsGeixONZcIkj4l2k0j6YU" class="chip"><!--pnid:vZlQRvwmWBhkT9U7N084oR-->时间不够</span><span data-page-node-id="v2MqcZj7yPa2DyFdAoBHqx" class="chip"><!--pnid:ISyx3wdZsLgYQhOx3LMK2h-->身体不适</span></div>
+<div data-page-node-id="rbR1EfT1lScMbjwDWb1or5" class="section-label"><!--pnid:QqSNnSP3f0XmmLizIIBgv9-->3 · 今日体感</div>
+<div data-page-node-id="UicXtiX8S0AUQMupkHuMfn"><span data-page-node-id="nzPMprBda9C6QJmLXufhXv" class="chip"><!--pnid:WNoNpIIzY1VUguVkh586V1-->1</span><span data-page-node-id="n2GStDhpbBYy8rj5pkOPQr" class="chip"><!--pnid:bK2hpQhO3ujltGPLHpeZKB-->2</span><span data-page-node-id="igQRdI2h3AwY0yYKgYWUrP" class="chip on"><!--pnid:pKQbgCmtYxR3pDchRT0qdB-->3</span><span data-page-node-id="G8B40eU13G3QxaLncs6PTk" class="chip"><!--pnid:tXDDCAHHAhBuCkIzOcr2Eu-->4</span><span data-page-node-id="tm5OWmQkuR1o3rZOAHqStW" class="chip"><!--pnid:IQlPjpSY9RDSm9qRbntioM-->5</span></div>
+<div data-page-node-id="tkFqKLindiFG3ktri9QGkg" class="section-label"><!--pnid:HUm6ZDuBe2eMhkKFb3KaTE-->4 · 明日想调整什么（可选）</div>
+<textarea data-page-node-id="QNNEUSRugR7NpsnDy8Xnod" class="input" placeholder="例如：法考想换成早上做"></textarea>
+<button data-page-node-id="gVAz7iiJuynVcr3iSgWptZ" class="btn primary" id="submit-checkin" style="width:100%"><!--pnid:LjWeeugiIEmIPTDeTfrvpp-->提交并看 AI 反馈</button>
+<div data-page-node-id="ctBQbXsKd8VVH0164kouof" class="ai-box hidden" id="ai-feedback" style="margin-top:12px"><!--pnid:6wRB4JvznNx09DcK68NzWU-->AI 教练：你这两天卡在"方法不对"，不是时间不够。明天法考降到保底版，只做 1 组真题并写错因；AI 线保持项目节奏。已写入明日计划。</div>
+</div>
+
+<div data-page-node-id="FAJbbTMW6CthzeLyw3uYYr" class="screen" id="add">
+<div data-page-node-id="oJSytXG8hrF4NpkvKIwXVi" class="screen-header"><span data-page-node-id="rFLfPUuTBPUKSVeAikOKnK" class="screen-title"><!--pnid:YpptGDBrkTTfmI1SosfKys-->新增长线</span><span data-page-node-id="0q23COjTTbDXBtyDmNVbKP" class="screen-meta"><!--pnid:7l4twuJLPjzxee6lY6HUh3-->步骤 2/3</span></div>
+<div data-page-node-id="xnkv4UlKi9Mn1lH3SKEYOl" class="step"><!--pnid:158C1SMvKG5xsbJUjgGds1-->AI 将根据结果、期限与投入生成路线草稿</div>
+<input data-page-node-id="LW60IgzxdFRPD3tVFu1Jvu" class="input" value="每天背 30 个英语单词">
+<div data-page-node-id="JWgyOqoY2K79h0gcE4qURF" class="card"><div data-page-node-id="H5tH817sbONw8dIW3QEXSi" style="font-size:13px; font-weight:600; margin-bottom:6px"><!--pnid:Egwc5bcwiyY5g4wH2mQDEd-->具体结果</div><input data-page-node-id="wghIQW8cF6PiIuJzbCm5i7" class="input" value="能读懂英文技术文档" style="margin:0"></div>
+<div data-page-node-id="NTFFuGLMc2MmzBeivblvIY" class="card"><div data-page-node-id="zAHlw7RZBJPmZ3pwaH4qMM" style="font-size:13px; font-weight:600; margin-bottom:6px"><!--pnid:G8c20ir7YqrFYXUYurAHBS-->硬截止日期</div><input data-page-node-id="D0ZG2R61suR0zcSlqk2dxU" class="input" placeholder="无" style="margin:0"></div>
+<div data-page-node-id="e0kLN3vUttxBPzBa05ZgF7" class="card"><div data-page-node-id="6GRsice2wU37JKfwz294zC" style="font-size:13px; font-weight:600; margin-bottom:6px"><!--pnid:m8PiEGnUAobAGEL9M0NFaA-->每周可投入</div><input data-page-node-id="mtsThTEKxlCrqIWTmExv15" class="input" value="3 小时" style="margin:0"></div>
+<div data-page-node-id="cbREsXg5C4Av0qota4amyg" class="card warn">
+<div data-page-node-id="3vkc9zsfgOZQOVEj6wI39y" style="font-size:13px; font-weight:600; margin-bottom:6px"><!--pnid:Y9gG30khnC4CmzFb0k9AcZ-->容量校验未通过</div>
+<div data-page-node-id="wY6bF3FWMeS9vHByeeTFNM" class="metric" style="margin-bottom:6px"><!--pnid:JXUpOUiBd5QVqyZN82DmN1-->本周预算已用 92%，新增后预计 118%。请选择一种处理方式：</div>
+<div data-page-node-id="zvIlcij5JTR78bid0vKFzp" class="radio on"><i data-page-node-id="8u7DKT99IOVOMWMOn5YeLp"></i><!--pnid:JFqA0PV6QCAYXhWvz51FZR-->暂停中医线（进度保留）</div>
+<div data-page-node-id="Qt8PZfNH9WUMNVoJrY4T7W" class="radio"><i data-page-node-id="drDeOlB2UqjPFWSXlJKCjb"></i><!--pnid:EZu1opjptliEAKagqTyqAZ-->新线设为观察线（2 周）</div>
+<div data-page-node-id="b5rI5QcjANVmAPUbyuGBsS" class="radio"><i data-page-node-id="5zVLVdgxKM1vba6CQcBcOO"></i><!--pnid:n5zaiYKDrIdRq9RRCG615W-->拉长目标周期到 18 个月</div>
+</div>
+<button data-page-node-id="2U4pJGSLugyfNveuhy3ruG" class="btn primary" data-toast="已进入 2 周观察期" style="width:100%"><!--pnid:Ty3TJSUOF2As5vwsjPJ9bh-->确认添加</button>
+</div>
+
+<div data-page-node-id="YsjE0iq2wb6ZVLZ8GdHUZj" class="screen" id="focus">
+<div data-page-node-id="dF6kz1IT7AGlcRGaSs4eTn" class="screen-header"><span data-page-node-id="SoBlAxkn7lzHbHtPOttxS9" class="screen-title"><!--pnid:zpfCYuNBJAZOJLan9gnX1d-->番茄专注</span><span data-page-node-id="VBTejTFMO3kC1HtBNBGynZ" class="screen-meta"><!--pnid:nB8eWRaY8uRHbe3nAdojFD-->第 2 / 4 轮</span></div>
+<div data-page-node-id="4s7KDmqALYDhJBCNX1zI0g" class="card" style="text-align:center; background:var(--soft)">
+<div data-page-node-id="FhR4hhx09EJonZFBvuw3tr" class="metric"><!--pnid:XgpaVyhOXLwSxcNuMKD82K-->本轮任务 · 法考刑法真题 2 组</div>
+<div data-page-node-id="Vm2vwMykN7ewYEny54cfmS" id="focus-time" style="font-size:36px; font-weight:600; color:var(--coral); margin:6px 0"><!--pnid:o1PHC3SikR04Gks1Ge74fP-->25:00</div>
+<div data-page-node-id="Ch3ER1W0bVO80bVUb3Y4js" class="metric"><!--pnid:1TxksUO7bzK5KZkHMH32E0-->专注中 · 非白名单应用已限制</div>
+</div>
+<div data-page-node-id="7dSYV6Wqcd00zzqLlETeG4" class="section-label"><!--pnid:2euaDGKSBbNlDh7tJNnjXk-->允许清单（系统内置 + 自选）</div>
+<div data-page-node-id="Cm75iksiSvfJvTnNDTrgX0" class="card">
+<div data-page-node-id="Rs0kx7faoOA3fhfIPtpWNV" class="chip on"><!--pnid:AkCX9o9YL1pObYp9Dq36Q9-->电话 · 系统内置</div>
+<div data-page-node-id="pT4p9Kek2PLzj5lQ8MPt6r" class="chip on"><!--pnid:7pmYZkRkpeLBdtHdVzdn40-->短信 · 已加入</div>
+<div data-page-node-id="DdTavU6qR0QapQzOT10veu" class="chip on"><!--pnid:WRklxV3JBPSfM24kdez0Yp-->长程 · 发起应用</div>
+<div data-page-node-id="vWL0Lpi5AJAoictDadDyG7" class="metric" style="margin-top:6px"><!--pnid:vt08AFKCiT2CyBFckR7yCp-->时钟 / 联系人 / 设置等系统应用不受管控</div>
+</div>
+<div data-page-node-id="xVeh9D4dzIepzp1CyhjUmS" class="ai-box"><!--pnid:n8Ji8P2LAha7rj5op9zJdj-->手表可暂停、延长 5 分钟或结束；长按表冠可申请临时解锁 10 分钟，记为一次中断。应用锁定不等于通知免打扰。</div>
+<div data-page-node-id="fKsDWdFKSzWm9dsSGF7dIW" style="display:flex; gap:8px; margin-top:12px">
+<button data-page-node-id="fI713XlU8CE399zP3kQLjI" class="btn small" id="focus-toggle"><!--pnid:Sq9fRZZzgmXyTeFVkYPCB2-->暂停</button>
+<button data-page-node-id="qud6HeChB4iaBIuXb0eURK" class="btn small" id="focus-extend"><!--pnid:FYBh8e35bc29YCWtLM9eoj-->延长 5 分钟</button>
+<button data-page-node-id="29hXBg59fSH0Bq05w3L4NR" class="btn small primary" id="focus-end"><!--pnid:sGXVN3sZBuO4MeHH4P8I8T-->结束并解除</button>
+</div>
+</div>
+
+</div>
+</div>
+
+<div data-page-node-id="R3ov4vbX4qS25NytHpf5kA" id="watch-wrap" style="display:none">
+<div data-page-node-id="0dQy3UoxJxvoqzKyMq1CJZ" class="toast" id="watch-toast" style="bottom:16px"></div>
+<div data-page-node-id="OEmFFvh7dtSWLMDIFqQmuO" class="watch-tabs">
+<button data-page-node-id="6d9NYVJkXMY1eYdYTeEyqB" class="wtab active" data-wtarget="w1"><!--pnid:9ObBMdDrT2BXPkiLILD0n5-->W1 主页</button>
+<button data-page-node-id="r2HMKTH4Ap6XINwS8J5wVD" class="wtab" data-wtarget="w2"><!--pnid:nQlb9p3gdt0B8UUphlkuiX-->W2 动作</button>
+<button data-page-node-id="D5tW5Lnjx2HHNSXF0YRiFw" class="wtab" data-wtarget="w3"><!--pnid:rBxAaAe3Wtv9EpBNGkSQgY-->W3 倒计时</button>
+<button data-page-node-id="J64JmN2XY3gx0fmx45E0c9" class="wtab" data-wtarget="w4"><!--pnid:nbllYs3Xns0NlI1on3KOWw-->W4 疼痛</button>
+<button data-page-node-id="ZORH94FbDHbIJc8DxLG1Pn" class="wtab" data-wtarget="w5"><!--pnid:KJlwWPq30PHFXpUcaeEObf-->W5 完成</button>
+<button data-page-node-id="4VOeBO9mdaLy3cGl6B4INL" class="wtab" data-wtarget="w8"><!--pnid:vuNmftym46L160RXCqHzrl-->W8 番茄</button>
+</div>
+<div data-page-node-id="Q9bF5cF9STluExfCGIcth3" class="watch">
+<div data-page-node-id="BHOCTSaSaJpNnyIBsLbooQ" class="wscreen active" id="w1">
+<div data-page-node-id="xtbte3OBuDHhDQ5DjWusLO" class="watch-title"><!--pnid:xRmOVojH6Vgzc1YdJKontO-->今日康复 · 10 分钟</div>
+<div data-page-node-id="3fpatuqBN6sqRZIK2YAYsI" class="watch-big"><!--pnid:b0l8ZnQeTCAnRCG5Ez7UCm-->4 个动作</div>
+<div data-page-node-id="TCwZgwGd1YU6r6icPVxpz8" class="metric" style="font-size:11px"><!--pnid:qCUEaDVwC4dgjOizoHuJLl-->连续 12 天 · 待完成</div>
+<button data-page-node-id="yaS3aVSm4Oj8xzcoCxEAbw" class="watch-btn" data-wtarget-go="w2"><!--pnid:Mq7zQWrAWfhV5zqoYrerdu-->开始跟练</button>
+</div>
+<div data-page-node-id="SfDMzbPDV7b2XJyg8a6RXb" class="wscreen" id="w2">
+<div data-page-node-id="H1GBkH5bxquknALmhO1Mat" class="watch-title"><!--pnid:FNxN4MIo4FB0cAy75Yd8Vz-->动作 2 / 4</div>
+<div data-page-node-id="X7gaiinviYfmO2O07nyLMc" class="watch-big"><!--pnid:FU2NPXxMyDu5R9TB3F39IR-->肩胛后缩</div>
+<div data-page-node-id="c4fGIPxgsEEz5XLmbNru86" class="metric" style="font-size:11px"><!--pnid:vrTxxJaCLnV2vAJuF3r6zj-->3 组 × 12 次 · 震动节拍</div>
+<button data-page-node-id="HHE3tIdip3C73lM8NwUxMU" class="watch-btn" data-wtarget-go="w3"><!--pnid:bkwsYOJEZVMV52zs7J15uI-->下一组</button>
+</div>
+<div data-page-node-id="eUaIE34nevkwYtHgvgLuJe" class="wscreen" id="w3">
+<div data-page-node-id="UYqcezFwwaPBYuzIMHDIxq" class="watch-title"><!--pnid:qGS8Pb1n16oF3kQ6Ykomw0-->组间休息</div>
+<div data-page-node-id="DcsybcwCswWAR3SxagHSir" class="watch-num" id="rest-num"><!--pnid:BLZHvo1b4oHO2Uqeva4eqJ-->24</div>
+<div data-page-node-id="T9MYrLII1MvD89kUBCtcS4" class="metric" style="font-size:11px"><!--pnid:g7Civ28Ph9JyXIjck7vebx-->系统托管 · 抬腕查看</div>
+<button data-page-node-id="kFO86ZvSiOw1wP9hGCWSde" class="watch-btn" data-wtarget-go="w2"><!--pnid:gTV9KjVfF5Ithtg8vmTsHB-->跳过休息</button>
+</div>
+<div data-page-node-id="1FtN5pNPVGEoA8WY1t245f" class="wscreen" id="w4">
+<div data-page-node-id="8cdqtZgQq18Kh4ShDBxCIV" class="watch-title"><!--pnid:gX92I2Yij9Hnj0xWZXMtWh-->现在疼痛程度</div>
+<div data-page-node-id="sQBIZp48spUBuUAMsjHv4O" class="watch-num"><!--pnid:eL5UY9IMVHJy7J6Rr5G4pm-->3</div>
+<div data-page-node-id="8VnZlVOaGZTBZ623PV6UYO" class="metric" style="font-size:11px"><!--pnid:NERjXbhFukYEKO46JAiN8n-->旋转表冠 0–10 · 单击确认</div>
+<button data-page-node-id="9WipVbgXwZQkyBHRysXvVk" class="watch-btn" data-toast="疼痛评分已记录"><!--pnid:lQDfaIz9xKczyc84TJvn8y-->确认</button>
+</div>
+<div data-page-node-id="Nt83BkKh1uzPwN9q5lv03t" class="wscreen" id="w5">
+<div data-page-node-id="wgUq9GNdbsJTA1KTlUXrbv" class="watch-title"><!--pnid:mKeYKGkocCtelPltOeVBP6-->完成</div>
+<div data-page-node-id="wH8ABjGzbheKJAakI70OTm" class="watch-big"><!--pnid:qEPisGmro3Bz551ev477D7-->10 分钟</div>
+<div data-page-node-id="BdhPnYFN2bsQh8g2mkjGMi" class="metric" style="font-size:11px; color:var(--teal)"><!--pnid:ncxeuE6fkEqxOHmOz4zaQJ-->已同步华为运动健康</div>
+<button data-page-node-id="zEGWAmX0AJTJ6YIe75pbqF" class="watch-btn" data-toast="已在手机打开康复记录"><!--pnid:5dW6E7P5Oed2mtanuJmQcL-->查看记录</button>
+</div>
+<div data-page-node-id="frY31gDo2I0AmDn10sanM5" class="wscreen" id="w8">
+<div data-page-node-id="obAb3bLSpS066xDpUKp0ce" class="watch-title"><!--pnid:vgiMu0o0UVgY3vP1qZBf9H-->番茄专注 · 第 2/4 轮</div>
+<div data-page-node-id="V21TrVtTIIowCe6Vpbu4dp" class="watch-num" id="watch-focus-time"><!--pnid:MXUJE31kERfip22ebTieuT-->25:00</div>
+<div data-page-node-id="Te4qZNuP74JBmFRhRo1wpf" class="metric" style="font-size:11px"><!--pnid:cSmUEWoYtNL38JQ2eSSQLY-->法考 · 刑法真题 2 组</div>
+<button data-page-node-id="gUwqd7DoB8WDQ74d9spLqm" class="watch-btn" id="watch-focus-toggle"><!--pnid:TSKH3FjelHzR9f4wSBqOvE-->暂停</button>
+<button data-page-node-id="TDzRT4NN1sXtyZGHkQqTnX" class="watch-btn" data-toast="已向手机申请临时解锁 10 分钟"><!--pnid:aSZ72XFum2abGpPCMlXbc4-->临时解锁</button>
+</div>
+</div>
+<div data-page-node-id="9gSoKL6kBr1EaDChyFpYVv" class="watch-note"><!--pnid:C8sUB0PBZKUexezsLkK9rQ-->旋转表冠滚动 / 调节 · 单击确认 · 长按暂停 · 抬腕亮屏</div>
+</div>
+
+<div data-page-node-id="FfUCuZ8zJPT6vn1Movzkr2" id="tablet-wrap" style="display:none">
+<div data-page-node-id="AMFimIG5FHqzLKFItoELRR" class="toast" id="tablet-toast" style="bottom:16px"></div>
+<div data-page-node-id="vFLz8e0xHBCxHJIBmhSiAk" class="tablet-tabs">
+<button data-page-node-id="PSL01kL6aI9pKU0ziyh5uv" class="ttab active" data-ttarget="t1"><!--pnid:lwiRnJjGfTJ3c2PyCLiscX-->T1 周复盘三栏</button>
+<button data-page-node-id="SCA5tturxVJ3u8CzvR134C" class="ttab" data-ttarget="t2"><!--pnid:Bl0G0F3YpQi5SfAVaCsSw4-->T2 路线共创双栏</button>
+<button data-page-node-id="TcZglyugOrFxYLHCq1rXcK" class="ttab" data-ttarget="t3"><!--pnid:KXgs8h8PdDNoUdEGDZOdXa-->T3 手写批注</button>
+</div>
+<div data-page-node-id="gSCqKJhLC5kN6HncyTST57" class="tablet">
+<div data-page-node-id="q3qsZnAnEuP3rAANrZlGGA" class="tscreen active" id="t1">
+<div data-page-node-id="nnL2MgcCFrCDO2rdg1Cdt8" class="ts-head"><span data-page-node-id="KVdRvXZkl2tmbZi0bjXEmO" class="ts-title"><!--pnid:DGgeNhWOZC71Nk5jwmYmQ9-->周复盘 · 四维雷达</span><span data-page-node-id="RxltgrmHno6bi1CBdfAP7s" class="ts-meta"><!--pnid:u4FhpO3dv85MG9W9o0MexG-->12 月 1–7 日 · 断点续接</span></div>
+<div data-page-node-id="2yzDjrvPPf75bl1WF0JB9u" class="ts-cols c3">
+<div data-page-node-id="DmALnMJmqaGj1igkcmd3j4" class="ts-panel"><h4 data-page-node-id="CufhPYTdVP5syy3ycBNtx3"><!--pnid:aN1Xhs0aptfTKNKVjm4tZR-->四线概览</h4>
+<div data-page-node-id="px8md4gs339D5tdAxA8HYz" class="ts-item"><b data-page-node-id="ie2r2YB49EroV6iIdbKHqp"><!--pnid:fwNbjsAuDvtHmJ2J4tX7GY-->法考</b><br data-page-node-id="l5b3sdaPZRuyxYOLvHYeXI"><!--pnid:pthcsMOqdHek0Uo2zc0dIB-->完成率 85% · 真题 46 组</div>
+<div data-page-node-id="YTqCg3wEwW5j3hWNa8e5cn" class="ts-item"><b data-page-node-id="TaTUhPAXw7LQTkQUbBFWWj"><!--pnid:VadVBZmF68vJUkGlCzRaA1-->康复</b><br data-page-node-id="1qiyA2j2ESdJJxQF2X9wMh"><!--pnid:Xnlq4klBTBcHzD0wIkoQ6l-->连续 12 天 · 疼痛 3→2</div>
+<div data-page-node-id="AnYGjY1g5NDItDZUHX4wDH" class="ts-item"><b data-page-node-id="NqAf4sKfcPnY1w962hQAlr"><!--pnid:SpPYrx4wOjIzWQ9ntBVMMe-->AI</b><br data-page-node-id="rIRkp5yXuNdW55GHSp2aHn"><!--pnid:ZnmnyJSuIC5EsleriLNSwq-->周 3/5 · Demo 2 个</div>
+<div data-page-node-id="4V3AatLo04rz9mHXXYUSNm" class="ts-item"><b data-page-node-id="iMY2i8MUACa1RoWoT79cHA"><!--pnid:ghDni6iJYAFh3GsbcyFqP2-->中医</b><br data-page-node-id="3Q1qeSHPoOngihAvczUm0r"><!--pnid:VlJVxFWNO7vnLNQYntyQ2J-->条文 7 条 · 方剂 21 张</div>
+</div>
+<div data-page-node-id="fxEYsxZ1xqJ22trlRE2pro" class="ts-panel"><h4 data-page-node-id="bBshz1Tx6vmQAwj31RBkkS"><!--pnid:X5rkUTSgklESY1UeXEt5Ir-->掌握度雷达</h4>
+<svg data-page-node-id="BxEb6KlreFraDSBICObuMQ" height="170" viewBox="0 0 230 200" width="100%" xmlns="http://www.w3.org/2000/svg">
+<polygon data-page-node-id="p3P5zLTcotvio6pVaLgSkK" fill="none" points="115,30 200,100 115,170 30,100" stroke="#D3D1C7" stroke-width="1"/>
+<polygon data-page-node-id="2PED6IXeTEGRtXCL94vwf8" fill="none" points="115,75 200,100 115,170 30,100" stroke="#D3D1C7" stroke-width="1"/>
+<polygon data-page-node-id="1SACv0OOCTOjbKosyAi0hk" fill="#EEEDFE" fill-opacity=".5" points="115,30 200,100 115,125 30,100" stroke="#7F77DD" stroke-width="1.5"/>
+<line data-page-node-id="22q2pqgRLV4XF8Ytdh5mTt" stroke="#D3D1C7" stroke-width="1" x1="115" x2="115" y1="100" y2="30"/>
+<line data-page-node-id="W6UcmRAJ7ugt1UheIEhxoY" stroke="#D3D1C7" stroke-width="1" x1="115" x2="200" y1="100" y2="100"/>
+<line data-page-node-id="kFeOGP274RTd1EDfF4pg5F" stroke="#D3D1C7" stroke-width="1" x1="115" x2="115" y1="100" y2="170"/>
+<line data-page-node-id="ET7EckhikMVEv5IsJoTkLe" stroke="#D3D1C7" stroke-width="1" x1="115" x2="30" y1="100" y2="100"/>
+<text data-page-node-id="9BuRhT1GQANiv9C3ScXudi" fill="#5F5E5A" font-size="10" text-anchor="middle" x="115" y="22"><!--pnid:U7FxHHzqZH7vVVzReFHgMV-->法考 92</text>
+<text data-page-node-id="WWMZxKrLH7lglpXxUmghvn" fill="#5F5E5A" font-size="10" text-anchor="end" x="222" y="103"><!--pnid:nqxANwQBl3fr3S9K5My4Xp-->AI 78</text>
+<text data-page-node-id="pTgfx3qUOBynPdarLSuVQn" fill="#5F5E5A" font-size="10" text-anchor="middle" x="115" y="188"><!--pnid:Ly5q1owcYhzACUpeCyyXKQ-->中医 61</text>
+<text data-page-node-id="VptJAZ6cbP7oKl3Kp6SdtK" fill="#5F5E5A" font-size="10" x="8" y="103"><!--pnid:aawXqRnpDwAXMYINyDppzI-->康复 88</text>
+</svg>
+</div>
+<div data-page-node-id="ogNdY7re6sbyaByMP8yYXY" class="ts-panel"><h4 data-page-node-id="FV95lXoXgoppvwSc8WQ7zm"><!--pnid:vwCG52cRe6oke6ZuzOe3dR-->AI 复盘建议</h4>
+<div data-page-node-id="RsjzDrotJDrYqSYKoYYaK6" class="ai-box" style="font-size:11px"><!--pnid:nruXOqtIsymKQ4AZrx2PYn-->本周法考稳定，中医是最短板：条文 61 分，遗忘临界点集中在「白虎汤」类方剂。<br data-page-node-id="7Nbpm9VDf8rqX8GpdMjUqE"><br data-page-node-id="EeZi2K5F83gk7y2NzITxaS"><!--pnid:o0a1kGTF9Jg5wmf466vFoD-->建议下周把中医早起诵读改为 10 分钟，其余节奏不变。</div>
+<div data-page-node-id="zCowEaRSoNmBxWlZMoEHA4" style="margin-top:10px"><button data-page-node-id="OgfzBxUO1AjsCOpszClSPb" class="btn small primary" data-toast="补偿任务已加入明日计划"><!--pnid:pd5IlQLFKLpoZy0VMZuxgz-->采纳补偿任务</button></div>
+<div data-page-node-id="LKB6jOheGQgEXexHViMRmb" class="ts-item" style="margin-top:8px"><!--pnid:0WZA5zJva54MM5WjN8RyJE-->薄弱 Top3 · 方剂辨证 / 刑法因果 / 肩胛活动度</div>
+</div>
+</div>
+</div>
+
+<div data-page-node-id="vjgUan9NCPnXJaTAYV4i2k" class="tscreen" id="t2">
+<div data-page-node-id="CRpdED7CscpxyOhHIX7UiT" class="ts-head"><span data-page-node-id="cVRH5LXl1UlZUOfb3j40wQ" class="ts-title"><!--pnid:OlvIYb9q624RkhvRDGY4s3-->路线共创 · 双栏主从</span><span data-page-node-id="ca4yeeSzDLVhKVlaJ3QyrN" class="ts-meta"><!--pnid:OuucL9a7ZE4mrBfTAt4C9n-->中医 · 能力树 → 路线草稿</span></div>
+<div data-page-node-id="Oa67nyxXFn7lVyWD6R5icV" class="ts-cols c2">
+<div data-page-node-id="Rt1dRGwWW2ToZ2V4I5THkF" class="ts-panel"><h4 data-page-node-id="UmotSRR3j8275SQlnWJHuF"><!--pnid:aYhqUwGDd3yXfRtrbMQuLH-->能力树导航</h4>
+<div data-page-node-id="EquBbVkjRN7Jz23y6IkkCb" class="ts-item"><b data-page-node-id="u3g0BV5E5gleCAgeRbz8Dj"><!--pnid:RrKOTf7iV1PQy3wOS4PN0b-->条文</b><br data-page-node-id="fTGSA59cIe1tgUi894yZX1"><!--pnid:Kikzv7J5v3BZFaPDboVWnC-->伤寒论 · 金匮要略</div>
+<div data-page-node-id="bbc4IAunxHJ911edGDyrrg" class="ts-item"><b data-page-node-id="BWRXsyfUp5PFmZWZOerF89"><!--pnid:EBThP9cK7Hd1We9SujjFum-->中药</b><br data-page-node-id="nHDuyKReAxYCXxsmqmKuuh"><!--pnid:vMkoUf47v08Jxubh3zd2Ym-->四气五味 · 归经</div>
+<div data-page-node-id="450kj7GZrxcMARE581K0kA" class="ts-item"><b data-page-node-id="6KwhVrbZdfW8IhRqybfEFN"><!--pnid:1waJCdLLo0DrVXJ7qy3akL-->方剂</b><br data-page-node-id="3CBnyj7tkRwwdvU0hDj35V"><!--pnid:Sbjmk0Lw6N4YPcmbyVLi6J-->解表 / 清热 / 和解</div>
+<div data-page-node-id="n5fgzltCipDS5Y8rPZM2p0" class="ts-item"><b data-page-node-id="WzOuHv8VQ8d7rHgLrffShN"><!--pnid:K0rjlsfqFg0twrRSekQ9ri-->辨证</b><br data-page-node-id="38ZStdkZF5EcJp5f37IBle"><!--pnid:QQVKDMi8Ct1mEI7tVz4Eib-->八纲 · 脏腑辨证</div>
+<div data-page-node-id="BcVOu1piO2RXEgL8IeRLby" class="ts-item"><b data-page-node-id="COBNSMkSZhAEXmYouFncqx"><!--pnid:ywVhCE5XuLSlVvlAqZ4s6z-->医案</b><br data-page-node-id="lzLrfDNTUyrxKW095JPSVz"><!--pnid:Kjjgojxf5jDsBmqjM90QLR-->名家医案研读</div>
+</div>
+<div data-page-node-id="QMaf3jAKRgmw7JLFxVIHRK" class="ts-panel"><h4 data-page-node-id="IzbHohwiaahVFhxYe7ja6q"><!--pnid:DVE18o9V271iLTnDbDWVeD-->路线草稿 · 拖拽调整</h4>
+<div data-page-node-id="WOqINdWubjmEu4YuGJ2KyJ" class="ts-item"><b data-page-node-id="TPLJFJoH53w2QXfFFGwHrV"><!--pnid:IR9OCKghUTnUv19C1ndQDK-->① 太阳病提纲</b><br data-page-node-id="U2sbWAdIW1m8UdVn4Qucnb"><!--pnid:m3gGtq2n51Vk8ejYnCXCH9-->预计 3 天 · 条文 1 条/日 <span data-page-node-id="3EC7BgNb9x3BvIuwLwvRPH" class="ts-chip"><!--pnid:gtzcIymcIRXmlEWvKvjPfU-->来源：教材</span></div>
+<div data-page-node-id="4eHog0YbcS6Rm0B1nN5d3P" class="ts-item"><b data-page-node-id="I7JM8FLw20XPP8nP2BSdVW"><!--pnid:kCB1cSgPEJZnNmhN1bjK6U-->② 桂枝汤类方</b><br data-page-node-id="2devVWPFxTDh1GUAyJJs1V"><!--pnid:H8fCFAqnCtiziAGdDu1sPK-->预计 5 天 · 方剂 3 张/日 <span data-page-node-id="EWK25OqKPGSGwFP2UNhXqV" class="ts-chip"><!--pnid:JKVtN0zcaJ4TshbOBDPi6a-->可拖拽</span></div>
+<div data-page-node-id="fIOJnrCgFGy9TvrM4FnGUj" class="ts-item"><b data-page-node-id="gT8aIMqZBAPuTDWGYvNXop"><!--pnid:2Y5IFRecgN2ISvEWn6TEBs-->③ 白虎汤辨证</b><br data-page-node-id="OejOKQ6jwNvS99vNmZcpuI"><!--pnid:zYxBHCXvUKO7tHfOH3dzeI-->预计 4 天 · 薄弱优先 <span data-page-node-id="YIB9hcgXT2k6LRga1Gswgp" class="ts-chip"><!--pnid:Z3yUn7BEyXZsktWJdyiWlm-->AI 建议前置</span></div>
+<div data-page-node-id="NXnSjQB3Q0aCLAkvrxYxbP" class="ts-item"><b data-page-node-id="gVnq3seFNAvIMz01v3xMAB"><!--pnid:ifN85lm6cnM2c2fUPoolBN-->④ 医案对照</b><br data-page-node-id="1ENprcrt5uLOnJ9o3mvgOM"><!--pnid:CeelEThaSCTAGeG4xA7HEK-->预计 7 天 · 手写批注</div>
+<div data-page-node-id="9A27uvmzydTIQ0QCV62T8V" style="margin-top:10px"><button data-page-node-id="GYC4XWuwNzZVgROMuXz5PT" class="btn small primary" data-toast="路线已确认，明日计划已同步"><!--pnid:e6XOaxRHg9CBP9DO6sLXnH-->确认路线</button><button data-page-node-id="iYblnx8x4KQCAE2kIRscT1" class="btn small" data-toast="已打开资源预览" style="margin-left:6px"><!--pnid:0UJG5AKt9Wcegu2uqSD7CO-->换资源</button></div>
+<div data-page-node-id="kX2Zg6wtNql2dR2mOCjtp3" class="ts-item" style="margin-top:8px"><!--pnid:af4571G3AMP4nz8Xqo06S5-->右栏改顺序 / 换资源 → 左栏能力树同步高亮，手机端明日计划一并更新</div>
+</div>
+</div>
+</div>
+
+<div data-page-node-id="6W7Ka0Dmf48uu89S3Ewt5o" class="tscreen" id="t3">
+<div data-page-node-id="hFRK8PGfyzRQHZU7P81485" class="ts-head"><span data-page-node-id="3wmzuqM6mrVWOPWqPYj25P" class="ts-title"><!--pnid:wvv2ht2bHPrn3EsImhzcPe-->讲义批注 · 手写笔</span><span data-page-node-id="kvRXZJHYNVvnCvGpTiSvUG" class="ts-meta"><!--pnid:kH4I1m1Vkc8g96YWlmVZ5m-->法考 · 刑法真题错题 · 待确认区</span></div>
+<div data-page-node-id="8XUIkcNRPKfM2IgjcMip0K" class="ts-cols c2">
+<div data-page-node-id="P2CiuzIFVcUNeo1Ynar0CN" class="ts-panel"><h4 data-page-node-id="iKZ5AUn7v38ir16wvEspmk"><!--pnid:lMC6Z1mdvPGuGOmnECx9rf-->原文（只读）</h4>
+<div data-page-node-id="qlAu3iDvNVazv6HViZmyHb" style="font-size:12px; line-height:1.9"><!--pnid:2ys2Zq4iv6Gd0oFF8ax28m-->甲欲杀乙，投毒后心生悔意，<span data-page-node-id="gFSeRDqrE7cEsKBwruDsuQ" class="pen-mark"><!--pnid:gWY2ssxd68hvoDgMfggFP2-->送乙就医</span><!--pnid:yH2i4mjMGAFMH5RILKio18-->，乙经抢救脱险。<br data-page-node-id="gDM2v1dXKPpOBFJUsURJUC"><br data-page-node-id="w3FlyQDXGux0JQx1VRGfdT"><!--pnid:7rUAnXZ3Umd4WdNMnlwcWR-->问：甲的行为属于犯罪中止还是未遂？<br data-page-node-id="MVhR2ZfQPZJzlLsURcVGYg"><br data-page-node-id="rLSQUxeluSSXatJddBgVZI"><!--pnid:3PklNSje3gwSeWdjwjvksy-->解析要点：<span data-page-node-id="5TQNm8LbfqEB2yVEUnxnVj" class="pen-mark"><!--pnid:OZIaYwITjaNNLTi5RMMBZV-->有效防止结果发生</span><!--pnid:EzIiZzXgAcd9FBNQQOWSj6-->是中止的关键。</div>
+<div data-page-node-id="cW47yKGYfzdDXfijEqqpsq" style="margin-top:12px; font-size:11px; color:var(--muted)"><!--pnid:XdAccG3xW4D8Hr1ZwXBS2H-->手写笔在原文圈画 → 生成批注 → 进入待确认区</div>
+</div>
+<div data-page-node-id="H92oUtDLahVni38TRw4Ct2" class="ts-panel"><h4 data-page-node-id="XjBk5PyEXQmwXNfFyTKGK9"><!--pnid:EPj0AtRQivWD1MHzrM2xCz-->批注层（可编辑）</h4>
+<div data-page-node-id="YEm7URSfe0KQxkIlJgUQnd" class="pen-note"><!--pnid:H3rAiti4zy10BfEy65dgwk-->「送乙就医」——自动有效性，主动放弃 + 有效防止，成立中止（刑法第 24 条）</div>
+<div data-page-node-id="12YMEdfHuFwm6yTRroiI69" class="pen-note"><!--pnid:gCjwSGpCvZp62LKMOICxm8-->手写演算：区分中止与未遂看「能不能」而非「想不想」</div>
+<div data-page-node-id="WHeYELYq5Tmi4IoC9VvPhC" class="ts-item"><!--pnid:MB8Yyc55NBIb4YMciP6S0A-->关联知识点 · 犯罪中止 / 因果关系</div>
+<div data-page-node-id="h6m3YFPiKa7b7T6faVXbWE" style="margin-top:10px"><button data-page-node-id="HPo1P3P0foXdit0bGbuRQq" class="btn small primary" data-toast="批注已入库，错题本已更新"><!--pnid:M2SefwHJi6cV8lYacZQYrl-->确认入库</button><button data-page-node-id="gmHjuiZwRBiDeW2mwfuyhC" class="btn small" data-toast="批注已丢弃" style="margin-left:6px"><!--pnid:JFaduw3PY97JkHyIcbd4Gi-->丢弃</button></div>
+<div data-page-node-id="i6L9qbILuqd7VKmwJ6txgC" class="ts-item" style="margin-top:8px"><!--pnid:AwxjLLU5x2qp0BcymEVTF5-->手机 / 手表端只读展示批注，不提供编辑入口</div>
+</div>
+</div>
+</div>
+</div>
+<div data-page-node-id="m5kiIb9WlRpPsLt2ovsYoj" class="ts-note"><!--pnid:QDgahbyVs6WRyFaBWyOGsb-->双栏主从 / 三栏复盘 · 手写笔批注进待确认区 · 数据、AI 规则与文案四端一致</div>
+</div>
+</div>
+</div>
+</div>
+<script data-page-node-id="9VZaDGIxCVirwyN4fYtwWO" data-pnid-children="O2YFJzTm1FrqWP2z5VoRYw">
+function show(id) {
+  var isWatch = (id === 'watch');
+  var isTablet = (id === 'tablet');
+  document.getElementById('phone-wrap').style.display = (isWatch || isTablet) ? 'none' : '';
+  document.getElementById('watch-wrap').style.display = isWatch ? 'block' : 'none';
+  document.getElementById('tablet-wrap').style.display = isTablet ? 'block' : 'none';
+  document.querySelectorAll('.screen').forEach(function(s){ s.classList.toggle('active', !isWatch && !isTablet && s.id === id); });
+  document.querySelectorAll('.nav-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.target === id); });
+  if (isWatch) showWatch('w1');
+  if (isTablet) showTablet('t1');
+}
+function showTablet(id) {
+  document.querySelectorAll('.tscreen').forEach(function(s){ s.classList.toggle('active', s.id === id); });
+  document.querySelectorAll('.ttab').forEach(function(b){ b.classList.toggle('active', b.dataset.ttarget === id); });
+}
+function showWatch(id) {
+  document.querySelectorAll('.wscreen').forEach(function(s){ s.classList.toggle('active', s.id === id); });
+  document.querySelectorAll('.wtab').forEach(function(b){ b.classList.toggle('active', b.dataset.wtarget === id); });
+  if (window.__restTimer) { clearInterval(window.__restTimer); window.__restTimer = null; }
+  if (id === 'w3') {
+    var n = 24, el = document.getElementById('rest-num'); el.textContent = n;
+    window.__restTimer = setInterval(function(){
+      n -= 1; el.textContent = n > 0 ? n : 0;
+      if (n <= 0) { clearInterval(window.__restTimer); window.__restTimer = null; toast('组间休息结束 · 继续下一组'); }
+    }, 1000);
+  }
+}
+document.querySelectorAll('.nav-btn').forEach(function(b){ b.onclick = function(){ show(b.dataset.target); }; });
+document.querySelectorAll('[data-go]').forEach(function(s){ s.onclick = function(){ show(s.dataset.go); }; });
+document.querySelectorAll('.wtab').forEach(function(b){ b.onclick = function(){ showWatch(b.dataset.wtarget); }; });
+document.querySelectorAll('[data-wtarget-go]').forEach(function(b){ b.onclick = function(){ showWatch(b.dataset.wtargetGo); }; });
+document.querySelectorAll('.ttab').forEach(function(b){ b.onclick = function(){ showTablet(b.dataset.ttarget); }; });
+function toast(msg) {
+  var isWatch = document.getElementById('watch-wrap').style.display !== 'none';
+  var isTablet = document.getElementById('tablet-wrap').style.display !== 'none';
+  var t = document.getElementById(isWatch ? 'watch-toast' : (isTablet ? 'tablet-toast' : 'toast'));
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(window.__tt); window.__tt = setTimeout(function(){ t.classList.remove('show'); }, 1800);
+}
+document.querySelectorAll('[data-toast]').forEach(function(b){ b.onclick = function(){ toast(b.dataset.toast); }; });
+document.querySelectorAll('.complete').forEach(function(b){
+  b.onclick = function(){
+    if (b.textContent === '完成') {
+      b.textContent = '已完成'; b.style.color = 'var(--teal)'; b.style.borderColor = 'var(--teal)';
+      var c = document.getElementById('done-count'); c.textContent = parseInt(c.textContent) + 1;
+      toast('已记录 · 今日战线完成');
+    }
+  };
+});
+document.querySelectorAll('.chip').forEach(function(c){ c.onclick = function(){ c.classList.toggle('on'); }; });
+document.querySelectorAll('.opt').forEach(function(o){ o.onclick = function(){ document.querySelectorAll('.opt').forEach(function(x){ x.classList.remove('on'); }); o.classList.add('on'); }; });
+document.querySelectorAll('.seg button').forEach(function(b){
+  b.onclick = function(){
+    document.querySelectorAll('.seg button').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on');
+    var isQuiz = b.dataset.pane === 'quiz';
+    document.getElementById('quiz').classList.toggle('hidden', !isQuiz);
+    document.getElementById('report').classList.toggle('hidden', isQuiz);
+  };
+});
+document.getElementById('submit-test').onclick = function(){
+  document.querySelectorAll('.seg button').forEach(function(x){ x.classList.remove('on'); });
+  document.querySelectorAll('.seg button')[1].classList.add('on');
+  document.getElementById('quiz').classList.add('hidden');
+  document.getElementById('report').classList.remove('hidden');
+  toast('已交卷，生成评分反馈');
+};
+document.getElementById('submit-checkin').onclick = function(){
+  document.getElementById('ai-feedback').classList.remove('hidden');
+  toast('明日调整已生成');
+};
+document.querySelectorAll('.radio').forEach(function(r){
+  r.onclick = function(){
+    document.querySelectorAll('.radio').forEach(function(x){ x.classList.remove('on'); }); r.classList.add('on');
+  };
+});
+/* 番茄钟：手机与手表共享同一状态 */
+var pomodoro = { remaining:1500, running:false, timer:null };
+function fmtTime(s){ var m=Math.floor(s/60), ss=s%60; return (m<10?'0':'')+m+':'+(ss<10?'0':'')+ss; }
+function renderPomodoro(){
+  var t=fmtTime(pomodoro.remaining);
+  var a=document.getElementById('focus-time'); if(a) a.textContent=t;
+  var b=document.getElementById('watch-focus-time'); if(b) b.textContent=t;
+  var c=document.getElementById('focus-toggle'); if(c) c.textContent=pomodoro.running?'暂停':'继续';
+  var d=document.getElementById('watch-focus-toggle'); if(d) d.textContent=pomodoro.running?'暂停':'继续';
+}
+function stopPomodoro(){ pomodoro.running=false; if(pomodoro.timer){clearInterval(pomodoro.timer); pomodoro.timer=null;} renderPomodoro(); }
+function startPomodoro(){ if(pomodoro.timer) clearInterval(pomodoro.timer); pomodoro.running=true; pomodoro.timer=setInterval(function(){
+  if(pomodoro.remaining>0){ pomodoro.remaining--; renderPomodoro(); }
+  else { stopPomodoro(); toast('番茄完成 · 已解除应用限制'); }
+},1000); renderPomodoro(); }
+document.getElementById('focus-toggle').onclick=function(){ if(pomodoro.running){stopPomodoro();toast('已暂停，应用限制仍生效');} else {startPomodoro();toast('继续专注');} };
+document.getElementById('watch-focus-toggle').onclick=function(){ if(pomodoro.running){stopPomodoro();toast('手表：已暂停');} else {startPomodoro();toast('手表：继续专注');} };
+document.getElementById('focus-extend').onclick=function(){ pomodoro.remaining+=300; renderPomodoro(); toast('已延长 5 分钟'); };
+document.getElementById('focus-end').onclick=function(){ stopPomodoro(); pomodoro.remaining=1500; renderPomodoro(); toast('番茄结束 · 已解除应用限制'); };
+</script>
+</body>
+</html>

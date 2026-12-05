@@ -17,7 +17,7 @@
 
 import { common } from '@kit.AbilityKit';
 import { Goal, GoalStatus } from '../model/Goal';
-import { todayString } from '../model/SeedData';
+import { todayString } from '../model/DateUtil';
 import {
   BlockerInput, Checkin, ClassifiedBlocker, PlanAdjustment, Strategy,
   encodeGoalIds, encodeBlockers, decodeGoalIds, decodeBlockers, blockerName

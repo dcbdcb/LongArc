@@ -3,20 +3,20 @@
  *
  * 对应 PRD P7「新增事项」与 FR-1.2/1.3/1.4/1.5/1.6。
  * 职责：
- * - 持有表单的可变状态（页面用 @State 镜像，这里做数据加工）
- * - 把表单输入构造成 Goal + DailyTask 领域对象
+ * - 持有表单的可加工状态，把输入构造成 Goal 领域对象
  * - 调仓储写入 RDB
  *
- * 为什么表单状态也放 VM：
- * 「输入 → 领域对象」的映射（比如 weeklyHours 存到哪个字段、
- * 新线默认什么状态）是业务规则，不该散落在页面的 onclick 里。
- *
- * 分层依赖：pages/AddGoal → AddGoalViewModel → LongArcRepository → model
+ * 第 6 步的变化（新战线以前"建完就消失"，见评审断点 A）：
+ * - 保存 baseAction / deadline / priority / weeklyFrequency —— 排程引擎要靠这四个字段
+ *   算"明天这条线做什么、做多少"。以前表单收了截止日期却没存，等于白填。
+ * - 不再预写当天任务：任务由排程引擎按档案生成，建档时插一条会让同一天出现两套数据。
+ * - 支持"立即进入驾驶舱"：观察期线不进驾驶舱（FR-1.6），但观察转活跃的自动规则
+ *   要到第 8 步才做，所以先给用户一个手动选择，避免新线永远看不见。
  */
 
 import { common } from '@kit.AbilityKit';
-import { Goal, GoalType, GoalStatus, DailyTask, TaskLevel } from '../model/Goal';
-import { todayString } from '../model/SeedData';
+import { Goal, GoalType, GoalStatus } from '../model/Goal';
+import { dateToTimestamp } from '../model/DateUtil';
 import { LongArcRepository } from '../data/LongArcRepository';
 import {
   DEFAULT_WEEKLY_BUDGET_HOURS, CapacityResult, checkCapacity,
@@ -40,6 +40,7 @@ export interface GoalFormInput {
   action: string;
   deadline: string;
   type: GoalType;
+  startActive: boolean;   // true = 直接活跃（进驾驶舱）；false = 先进观察期
 }
 
 export class AddGoalViewModel {
@@ -51,7 +52,7 @@ export class AddGoalViewModel {
 
   private repository: LongArcRepository = new LongArcRepository();
 
-  /** 异步加载已有战线（打开库 + 读取） */
+  /** 异步加载已有战线（打开库 + 迁移 + 读取） */
   async load(context: common.UIAbilityContext): Promise<void> {
     await this.repository.init(context);
     this.goals = await this.repository.loadGoals();
@@ -73,15 +74,11 @@ export class AddGoalViewModel {
   /**
    * 提交新增战线。
    *
-   * 两个设计要点：
-   * 1. 新线状态设为 OBSERVATION（FR-1.6）——新增后先进观察期，
-   *    不进每日驾驶舱，也不参与容量占用。这符合"避免冲动添加毁掉节奏"。
-   *    观察期达标转 ACTIVE 的逻辑属于后续阶段。
-   * 2. 同时写一条今天的保底任务。虽然观察线不进驾驶舱，
-   *    但任务先备好，将来转 ACTIVE 后立刻可用，且能验证数据真的落库。
-   *
-   * goalId 用时间戳生成，保证唯一且稳定（不用数据库自增，
-   * 这样换设备同步时 ID 不会冲突）。
+   * 三个设计要点：
+   * 1. 默认状态 OBSERVATION（FR-1.6）——只记录、不进驾驶舱、不强提醒；
+   *    用户勾选"立即进入驾驶舱"时才直接 ACTIVE。
+   * 2. priority 取"现有最大 +1"，保证新线排在后面：容量不够时先降新线，不动老节奏。
+   * 3. goalId 用时间戳生成，保证唯一且稳定（换设备同步时不冲突）。
    */
   async submit(context: common.UIAbilityContext, input: GoalFormInput): Promise<SubmitResult> {
     // 二次校验：防止页面绕过校验直接调 submit（比如快速连续点击）
@@ -93,40 +90,43 @@ export class AddGoalViewModel {
     await this.load(context);
     const now: number = Date.now();
     const goalId: string = `goal-custom-${now}`;
-    const date: string = todayString();
+    const status: GoalStatus = input.startActive ? GoalStatus.ACTIVE : GoalStatus.OBSERVATION;
 
     const goal: Goal = {
       goalId: goalId,
       name: input.name.trim(),
       type: input.type,
-      status: GoalStatus.OBSERVATION,
+      status: status,
       weeklyBudgetHours: input.weeklyHours,
       dailyMinMinutes: input.dailyMinutes,
+      baseAction: input.action.trim(),
+      deadline: dateToTimestamp(input.deadline.trim()),
+      priority: this.nextPriority(),
+      weeklyFrequency: 7,
       streak: 0,
       lastCompletedDate: '',
       updatedAt: now
     };
 
-    const task: DailyTask = {
-      taskId: `task-${goalId}-${date}`,
-      goalId: goalId,
-      date: date,
-      level: TaskLevel.MINIMUM,
-      action: input.action.trim(),
-      targetValue: input.dailyMinutes,
-      actualValue: 0,
-      unit: '分钟',
-      completedAt: 0,
-      updatedAt: now
-    };
-
     await this.repository.saveGoal(goal);
-    await this.repository.saveTask(task);
     this.goals = await this.repository.loadGoals();
 
     return {
       success: true,
-      message: '已加入观察期，暂不进入每日驾驶舱'
+      message: status === GoalStatus.ACTIVE
+        ? '已加入今日驾驶舱，明天起自动排程'
+        : '已加入观察期，可在下周启用'
     };
+  }
+
+  /** 新线优先级排在现有战线之后（1 最高） */
+  private nextPriority(): number {
+    let max: number = 0;
+    for (const goal of this.goals) {
+      if (goal.priority > max) {
+        max = goal.priority;
+      }
+    }
+    return max + 1;
   }
 }

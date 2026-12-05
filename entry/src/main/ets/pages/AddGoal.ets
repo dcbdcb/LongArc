@@ -18,7 +18,7 @@
 import { common } from '@kit.AbilityKit';
 import { router, promptAction } from '@kit.ArkUI';
 import {
-  Goal, GoalType
+  Goal, GoalType, GoalStatus, goalStatusName
 } from '../model/Goal';
 import {
   inferGoalType, ValidationResult, CapacityResult,
@@ -40,6 +40,8 @@ struct AddGoal {
   @State action: string = '';
   @State deadline: string = '';
   @State selectedType: GoalType = GoalType.PROJECT;
+  /** 是否跳过观察期直接进驾驶舱（FR-1.6；自动转活跃要到第 8 步） */
+  @State startActive: boolean = false;
 
   // ── 校验与容量结果 ────────────────────────────────────
   // 用默认对象初始化，避免 @State 联合类型在 ArkUI 里收窄失败。
@@ -110,7 +112,8 @@ struct AddGoal {
       dailyMinutes: Number.isFinite(minutes) ? minutes : Number.NaN,
       action: this.action,
       deadline: this.deadline,
-      type: this.selectedType
+      type: this.selectedType,
+      startActive: this.startActive
     };
   }
 
@@ -185,9 +188,9 @@ struct AddGoal {
                   .fontSize(13)
                   .fontColor('#1F2937')
                 Blank()
-                Text(goal.status === 'ACTIVE' ? '活跃' : '观察')
+                Text(goalStatusName(goal.status))
                   .fontSize(11)
-                  .fontColor(goal.status === 'ACTIVE' ? '#2E7D5B' : '#9CA3AF')
+                  .fontColor(goal.status === GoalStatus.ACTIVE ? '#2E7D5B' : '#9CA3AF')
               }
               .width('100%')
               .padding({ top: 6, bottom: 6 })
@@ -347,6 +350,34 @@ struct AddGoal {
           }
           .width('100%')
 
+          // ── 是否立即启用 ─────────────────────────────
+          Column({ space: 4 }) {
+            Row() {
+              Column({ space: 2 }) {
+                Text('立即进入驾驶舱')
+                  .fontSize(13)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor('#374151')
+                Text('不勾选则先进 2 周观察期，只记录、不排程')
+                  .fontSize(11)
+                  .fontColor('#9CA3AF')
+              }
+              .alignItems(HorizontalAlign.Start)
+              .layoutWeight(1)
+
+              Toggle({ type: ToggleType.Switch, isOn: this.startActive })
+                .selectedColor('#2B6CB0')
+                .onChange((isOn: boolean) => {
+                  this.startActive = isOn;
+                })
+            }
+            .width('100%')
+          }
+          .width('100%')
+          .padding(12)
+          .backgroundColor('#FFFFFF')
+          .borderRadius(10)
+
           // ── 容量校验结果（FR-1.5）────────────────────
           if (this.showCapacity) {
             Column({ space: 8 }) {
@@ -375,7 +406,7 @@ struct AddGoal {
                   Text('· 暂停或降级一条旧战线')
                     .fontSize(11)
                     .fontColor('#6B7280')
-                  Text('· 把新线设为观察线（本实现默认就是观察线）')
+                  Text('· 把新线设为观察线（关掉上面的"立即进入驾驶舱"）')
                     .fontSize(11)
                     .fontColor('#6B7280')
                   Text('· 拉长目标周期，减少每周投入小时')
@@ -414,7 +445,7 @@ struct AddGoal {
               this.onSubmit();
             })
 
-          Text('新战线进入 2 周观察期，只记录、不进驾驶舱；达标后转活跃。')
+          Text('新增战线会立刻参与排程；观察期战线只记录、不进每日驾驶舱。')
             .fontSize(11)
             .fontColor('#9CA3AF')
             .width('100%')
