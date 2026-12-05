@@ -1,0 +1,17 @@
+{
+  "signingConfigs": [
+    {
+      "name": "default",
+      "type": "HarmonyOS",
+      "material": {
+        "certpath": "C:\\Users\\dcb\\.ohos\\config\\default_LongArc_M_HGuGbMuDf79AlTfcIqINpB63HXTYSaA0XL61xybiA=.cer",
+        "keyAlias": "debugKey",
+        "keyPassword": "0000001B153984FF9CFF719D24EBA651CB71F48759627E42CD192A1045DCF1691F3474E560F6BEEB37539F",
+        "profile": "C:\\Users\\dcb\\.ohos\\config\\default_LongArc_M_HGuGbMuDf79AlTfcIqINpB63HXTYSaA0XL61xybiA=.p7b",
+        "signAlg": "SHA256withECDSA",
+        "storeFile": "C:\\Users\\dcb\\.ohos\\config\\default_LongArc_M_HGuGbMuDf79AlTfcIqINpB63HXTYSaA0XL61xybiA=.p12",
+        "storePassword": "0000001B568C4F237B3278581FB81F5C173EF0D217677EE844E4E3A395BB068D511C40C626727C312D8CAB"
+      }
+    }
+  ]
+}
